@@ -59,23 +59,36 @@
   }
   .cards-inner{ max-width:1100px; margin:0 auto; }
 
-  .filter-groups{ display:flex; flex-direction:column; gap:15px; }
-  .filter-category-bar{ display:flex; gap:9px; flex-wrap:wrap; justify-content:center; }
-  .filter-tag-bar{ display:flex; gap:7px; flex-wrap:wrap; justify-content:center; padding-top:13px; border-top:1px solid rgba(255,255,255,0.12); }
-  .filter-group-label{ width:100%; text-align:center; color:var(--mist); font-size:0.67rem; letter-spacing:0.13em; text-transform:uppercase; margin-bottom:2px; }
-  .filter-chip{
-    padding:8px 16px; border-radius:999px;
-    border:1px solid rgba(255,255,255,0.18);
-    background:rgba(255,255,255,0.06);
-    font-size:0.76rem; font-weight:600; color:var(--mist);
-    cursor:pointer; transition:all 0.25s ease; font-family:inherit;
-  }
-  .filter-chip.active{ background:var(--orange); color:#1a0e05; border-color:var(--orange); }
-  .filter-chip:hover:not(.active){ border-color:var(--orange); color:var(--bg); }
-  .filter-chip.category{ padding:10px 17px; color:#fff; border-color:rgba(51,167,183,0.42); background:rgba(51,167,183,0.12); }
-  .filter-chip.category.active{ background:var(--teal); color:#071923; border-color:var(--teal); }
-  .filter-chip.tag{ padding:7px 12px; font-size:0.7rem; }
-  .filter-chip.tag.active{ background:var(--orange); color:#1a0e05; border-color:var(--orange); }
+  .cards-band{ padding:0 24px 18px; z-index:75; }
+  .cards-inner{ max-width:1200px; margin:0 auto; position:relative; }
+  .mega-nav{ display:flex; align-items:center; justify-content:center; gap:4px; position:relative; z-index:70; }
+  .mega-trigger{ border:0; background:transparent; color:#f5f4f0; padding:18px 13px; font:600 .72rem 'Orbitron',sans-serif; letter-spacing:.035em; cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; }
+  .mega-trigger:hover,.mega-trigger[aria-expanded="true"]{ color:var(--orange); border-bottom-color:var(--orange); }
+  .mega-panel{ display:none; position:absolute; left:0; right:0; top:100%; background:#fff; color:var(--ink); border:1px solid rgba(16,38,61,.12); border-radius:0 0 16px 16px; box-shadow:0 22px 45px rgba(0,0,0,.28); padding:25px 28px 28px; max-height:min(70vh,650px); overflow:auto; }
+  .mega-panel.open{ display:block; }
+  .mega-panel-heading{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; padding-bottom:13px; border-bottom:1px solid rgba(16,38,61,.12); }
+  .mega-panel-heading strong{ font:700 .9rem 'Orbitron',sans-serif; }
+  .mega-panel-actions{ display:flex; align-items:center; gap:10px; }
+  .mega-view-all{ border:1px solid rgba(51,167,183,.45); background:rgba(51,167,183,.1); color:var(--ink); border-radius:999px; padding:7px 13px; font:700 .68rem Manrope,sans-serif; cursor:pointer; }
+  .mega-view-all:hover{ background:var(--teal); }
+  .mega-close{ border:0; background:#edf2f3; color:var(--ink); border-radius:50%; width:30px; height:30px; cursor:pointer; font-size:1.1rem; }
+  .mega-columns{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:24px; }
+  .mega-column{ min-width:0; }
+  .mega-column-title{ display:block; width:100%; text-align:left; border:0; background:none; color:var(--ink); font:700 .78rem 'Orbitron',sans-serif; margin:0 0 10px; cursor:pointer; }
+  .mega-column-title:hover,.mega-link:hover{ color:#d66a27; }
+  .mega-link{ display:block; width:100%; text-align:left; border:0; background:none; color:var(--slate); font:500 .78rem Manrope,sans-serif; padding:5px 0; cursor:pointer; line-height:1.35; }
+  .mega-link.level-2{ padding-left:12px; color:#526273; }
+  .mega-link.level-3{ padding-left:24px; color:#697583; font-size:.73rem; }
+  .mega-link::before{ content:'›'; color:var(--teal); margin-right:7px; }
+  .mega-link.view-all{ color:var(--teal); font-weight:700; margin-top:5px; }
+  .mega-mobile-toggle{ display:none; }
+  .tag-refine{ display:none; padding:15px 0 4px; border-top:1px solid rgba(255,255,255,.14); margin-top:4px; }
+  .tag-refine.visible{ display:block; }
+  .tag-refine-label{ color:var(--mist); font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; margin-bottom:10px; }
+  .filter-tag-bar{ display:flex; flex-wrap:wrap; gap:7px; }
+  .filter-chip{ padding:7px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.06); color:var(--mist); font:600 .7rem Manrope,sans-serif; cursor:pointer; }
+  .filter-chip.active,.filter-chip:hover{ background:var(--orange); border-color:var(--orange); color:#1a0e05; }
+  @media (max-width:900px){ .mega-nav{ flex-wrap:wrap; } .mega-trigger{ padding:15px 9px; font-size:.65rem; } .mega-columns{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
 
   .glass{
     position:relative;
@@ -204,7 +217,12 @@
     .nav-links{ gap:14px; }
     .nav-links a{ font-size:0.6rem; }
     .hero{ height:38vh; }
-    .cards-band{ padding:26px 14px 34px; }
+    .cards-band{ padding:0 10px 14px; }
+    .mega-nav{ display:flex; justify-content:flex-start; flex-wrap:nowrap; overflow-x:auto; }
+    .mega-trigger{ flex:0 0 auto; padding:14px 10px; font-size:.61rem; }
+    .mega-panel{ position:fixed; left:8px; right:8px; top:112px; max-height:calc(100vh - 130px); border-radius:12px; padding:18px; }
+    .mega-columns{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .mega-mobile-toggle{ display:block; width:100%; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#fff; border-radius:9px; padding:10px; margin-top:9px; font:600 .7rem Manrope,sans-serif; }
     .products-section{ padding:30px 14px 60px; }
     .product-grid{ grid-template-columns:repeat(2, 1fr); gap:12px; }
     .modal-box{ width:100%; height:100%; max-height:none; border-radius:0; }
@@ -234,6 +252,27 @@
   </ul>
 </nav>
 
+<div class="cards-band">
+  <div class="cards-inner">
+    <nav class="mega-nav" id="mega-nav" aria-label="Shop categories"></nav>
+    <div class="mega-panel" id="mega-panel" aria-label="Category menu">
+      <div class="mega-panel-heading">
+        <strong id="mega-panel-title">Shop</strong>
+        <div class="mega-panel-actions">
+          <button class="mega-view-all" id="mega-view-all" type="button">Shop all</button>
+          <button class="mega-close" id="mega-close" type="button" aria-label="Close menu">×</button>
+        </div>
+      </div>
+      <div class="mega-columns" id="mega-columns"></div>
+    </div>
+    <button class="mega-mobile-toggle" id="all-products-button" type="button">View all products</button>
+    <div class="tag-refine" id="tag-refine">
+      <div class="tag-refine-label">Refine further using product tags</div>
+      <div class="filter-tag-bar" id="filter-tags" aria-label="Filter by Shopify product tags"></div>
+    </div>
+  </div>
+</div>
+
 <div class="hero">
   <div class="hero-slide s1 active">
     <div class="eyebrow">Trading Card Games</div>
@@ -257,16 +296,7 @@
   </div>
 </div>
 
-<div class="cards-band">
-  <div class="cards-inner">
-    <div class="filter-groups" aria-label="Grouped product filters">
-      <div class="filter-category-bar" id="filter-categories" aria-label="Product categories">
-        <button class="filter-chip category active" type="button">All products</button>
-      </div>
-      <div class="filter-tag-bar" id="filter-tags" aria-label="Filter within selected category"></div>
-    </div>
-  </div>
-</div>
+
 
 <div class="products-section">
   <div class="products-title" id="products-title">Newest Arrivals</div>
@@ -575,85 +605,246 @@ async function addToCart(variantId, btn){
 }
 
 
-/* ---------------- grouped tag-filter state ---------------- */
-let activeCategory = 'all';
+/* ---------------- mega menu + Shopify tag filtering ---------------- */
+let activeMenuNode = null;
 let activeTag = '';
 let allProducts = [];
+let activeMenuLabel = 'All Products';
 
-const FILTER_GROUPS = [
-  { id:'40k', label:'Warhammer 40,000', matches: tag => /(^| )(40k|40,000|warhammer 40k|space marines|imperium|xenos|tyranids|orks|ork|necrons|aeldari|eldar|chaos space marines|adeptus|astartes|death guard|thousand sons|world eaters|genestealer|tau|t au)( |$)/i.test(tag) || /adeptus mechanicus|astra militarum|imperial knights|sisters of battle|custodes/i.test(tag) },
-  { id:'aos', label:'Age of Sigmar', matches: tag => /age of sigmar|(^| )(aos|stormcast|sigmar|seraphon|orruk|orruks|gloomspite|sylvaneth|cities of sigmar|fyreslayers|kharadron|ossiarch|flesh-eater|soulblight|slaves to darkness|armies of chaos|beasts of chaos|disciples of tzeentch|maggotkin)( |$)/i.test(tag) },
-  { id:'mtg', label:'Magic: The Gathering', matches: tag => /(^| )(mtg|magic the gathering|magic|play booster|draft booster|set booster|collector booster|commander deck|commander|standard|modern|pioneer|secret lair)( |$)/i.test(tag) },
-  { id:'hobby', label:'Paint & Hobby', matches: tag => /paint|brush|model accessories|modelling|modeling|hobby|build|glue|tools|primer|technical|technicial|citadel|vallejo|army painter/i.test(tag) },
-  { id:'gaming', label:'Gaming Accessories', matches: tag => /gaming acessories|gaming accessories|card sleeves|sleeves|deck box|deckbox|playmat|dice|table top|tabletop|rpg|roleplay|role-playing|dungeons|dragon|miniature|accessories/i.test(tag) }
+const SHOP_MENU = [
+  { label:'Magic: The Gathering', aliases:['mtg','magic the gathering','magic'], children:[
+    { label:'Commander Decks', aliases:['commander deck','commander decks','commander'] },
+    { label:'Booster Packs', aliases:['booster packs','booster pack','boosters'], children:[
+      { label:'Play Boosters', aliases:['play booster','play boosters'] },
+      { label:'Commander Boosters', aliases:['commander booster','commander boosters'] }
+    ]},
+    { label:'Booster Boxes', aliases:['booster box','booster boxes'], children:[
+      { label:'Play Booster Boxes', aliases:['play booster box','play booster boxes'] },
+      { label:'Commander Booster Boxes', aliases:['commander booster box','commander booster boxes'] }
+    ]},
+    { label:'Accessories', aliases:['mtg accessories','magic accessories'], children:[
+      { label:'Sleeves', aliases:['sleeves','card sleeves','mtg sleeves'] },
+      { label:'Playmats', aliases:['playmat','playmats','play mat','play mats'] },
+      { label:'Deck Boxes', aliases:['deck box','deck boxes','deckbox','deckboxes'] }
+    ]}
+  ]},
+  { label:'Pokémon', aliases:['pokemon','pokémon','pokemon tcg','pokemon cards'] },
+  { label:'Paints & Hobby', aliases:['model accessories','paint and build','hobby','hobbies'], children:[
+    { label:'Brushes', aliases:['brush','brushes','paint brush','paint brushes'], children:[
+      { label:'Warhammer Pro', aliases:['warhammer pro','citadel brush','citadel brushes','warhammer brushes'] }
+    ]},
+    { label:'Paints', aliases:['paint','paints','painting'], children:[
+      { label:'Warhammer Colour', aliases:['warhammer colour','warhammer color','citadel','citadel paint','citadel paints'] },
+      { label:'AK Interactive', aliases:['ak interactive','ak paints','ak'] },
+      { label:'Army Painter', aliases:['army painter','the army painter'] }
+    ]}
+  ]},
+  { label:'Games Workshop', aliases:['games workshop','gw'], children:[
+    { label:'Warhammer 40,000', aliases:['40k','40,000','warhammer 40k','warhammer 40,000'], children:[
+      { label:'Space Marines', aliases:['space marines','space marine'], children:[
+        { label:'Space Marines', aliases:['space marines','space marine'] },
+        { label:'Black Templars', aliases:['black templars'] },
+        { label:'Blood Angels', aliases:['blood angels'] },
+        { label:'Dark Angels', aliases:['dark angels'] },
+        { label:'Deathwatch', aliases:['deathwatch'] },
+        { label:'Grey Knights', aliases:['grey knights'] },
+        { label:'Space Wolves', aliases:['space wolves'] }
+      ]},
+      { label:'Imperium', aliases:['imperium','imperial'], children:[
+        { label:'Adepta Sororitas', aliases:['adepta sororitas','sisters of battle'] },
+        { label:'Adeptus Custodes', aliases:['adeptus custodes','custodes'] },
+        { label:'Adeptus Mechanicus', aliases:['adeptus mechanicus','mechanicus','skitarii'] },
+        { label:'Astra Militarum', aliases:['astra militarum','imperial guard'] }
+      ]},
+      { label:'Chaos', aliases:['chaos','forces of chaos'], children:[
+        { label:'Chaos Space Marines', aliases:['chaos space marines','chaos space marine'] },
+        { label:'Death Guard', aliases:['death guard'] },
+        { label:'Thousand Sons', aliases:['thousand sons'] },
+        { label:'World Eaters', aliases:['world eaters'] },
+        { label:'Chaos Daemons', aliases:['chaos daemons','chaos demons','daemons','demons'] },
+        { label:'Emperor’s Children', aliases:['emperor’s children',"emperor's children","emperors children"] },
+        { label:'Chaos Knights', aliases:['chaos knights'] }
+      ]},
+      { label:'Xenos', aliases:['xenos','alien'], children:[
+        { label:'Aeldari', aliases:['aeldari','eldar'] },
+        { label:'Drukhari', aliases:['drukhari','dark eldar'] },
+        { label:'Genestealer Cults', aliases:['genestealer cults','genestealer'] },
+        { label:'Leagues of Votann', aliases:['leagues of votann','votann'] },
+        { label:'Necrons', aliases:['necrons','necron'] },
+        { label:'Orks', aliases:['orks','ork'] },
+        { label:'T’au Empire', aliases:['t’au empire',"tau empire",'tau','t au'] },
+        { label:'Tyranids', aliases:['tyranids','tyranid'] }
+      ]}
+    ]},
+    { label:'Age of Sigmar', aliases:['age of sigmar','aos'], children:[
+      { label:'Armies of Order', aliases:['order','armies of order'], children:[
+        { label:'Cities of Sigmar', aliases:['cities of sigmar'] },
+        { label:'Daughters of Khaine', aliases:['daughters of khaine'] },
+        { label:'Fyreslayers', aliases:['fyreslayers'] },
+        { label:'Idoneth Deepkin', aliases:['idoneth deepkin'] },
+        { label:'Kharadron Overlords', aliases:['kharadron overlords','kharadron'] },
+        { label:'Khazalite Holds', aliases:['khazalite holds','khazalite'] },
+        { label:'Lumineth Realm-lords', aliases:['lumineth realm-lords','lumineth realm lords','lumineth'] },
+        { label:'Seraphon', aliases:['seraphon'] },
+        { label:'Stormcast Eternals', aliases:['stormcast eternals','stormcast'] },
+        { label:'Sylvaneth', aliases:['sylvaneth'] }
+      ]},
+      { label:'Armies of Chaos', aliases:['chaos','armies of chaos'], children:[
+        { label:'Blades of Khorne', aliases:['blades of khorne'] },
+        { label:'Disciples of Tzeentch', aliases:['disciples of tzeentch'] },
+        { label:'Hedonites of Slaanesh', aliases:['hedonites of slaanesh'] },
+        { label:'Helsmiths of Hashut', aliases:['helsmiths of hashut','hashut'] },
+        { label:'Maggotkin of Nurgle', aliases:['maggotkin of nurgle','maggotkin'] },
+        { label:'Skaven', aliases:['skaven'] },
+        { label:'Slaves to Darkness', aliases:['slaves to darkness'] }
+      ]},
+      { label:'Armies of Destruction', aliases:['destruction','armies of destruction'], children:[
+        { label:'Gloomspite Gitz', aliases:['gloomspite gitz','gloomspite'] },
+        { label:'Ironjawz', aliases:['ironjawz'] },
+        { label:'Kruleboyz', aliases:['kruleboyz'] },
+        { label:'Ogor Mawtribes', aliases:['ogor mawtribes','ogors'] },
+        { label:'Sons of Behemat', aliases:['sons of behemat','behemat'] }
+      ]},
+      { label:'Armies of Death', aliases:['death','armies of death'], children:[
+        { label:'Flesh-eater Courts', aliases:['flesh-eater courts','flesh eater courts'] },
+        { label:'Nighthaunt', aliases:['nighthaunt'] },
+        { label:'Ossiarch Bonereapers', aliases:['ossiarch bonereapers','ossiarch'] },
+        { label:'Soulblight Gravelords', aliases:['soulblight gravelords','soulblight'] }
+      ]}
+    ]}
+  ]},
+  { label:'Yu-Gi-Oh!', aliases:['yu-gi-oh','yugioh','yu gi oh'] },
+  { label:'Other TCGs', aliases:['other tcg','other tcgs','trading card games','flesh and blood','fab','disney lorcana','lorcana','star wars unlimited','digimon','one piece','union arena'] },
+  { label:'Accessories', aliases:['gaming accessories','gaming acessories','table top','tabletop','dice','rpg accessories','card sleeves','sleeves','playmats','deck boxes','model accessories'] },
+  { label:'Sales', aliases:['sale','sales','clearance','discount','reduced'] }
 ];
 
-function categoryForTag(tag){
-  const clean = String(tag || '').trim().toLocaleLowerCase();
-  for (const group of FILTER_GROUPS) if (group.matches(clean)) return group.id;
-  return 'other';
+function normaliseTag(value){
+  return String(value || '').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
 }
-
-function productsForCategory(category){
-  if (category === 'all') return allProducts;
-  return allProducts.filter(product => (product.tags || []).some(tag => categoryForTag(tag) === category));
+function nodeAliases(node){
+  const own = node.aliases || [node.label];
+  const nested = (node.children || []).flatMap(child => nodeAliases(child));
+  return [...new Set([...own,...nested].map(normaliseTag).filter(Boolean))];
 }
-
-function renderTagFilters(){
-  const categoryBar = document.getElementById('filter-categories');
-  const tagBar = document.getElementById('filter-tags');
-  categoryBar.innerHTML = '';
-  tagBar.innerHTML = '';
-
-  const categories = [
-    { id:'all', label:'All products' },
-    ...FILTER_GROUPS.map(({id,label}) => ({id,label})),
-    { id:'other', label:'Other' }
-  ].filter(category => category.id === 'all' || productsForCategory(category.id).length > 0);
-
-  categories.forEach(category => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'filter-chip category' + (activeCategory === category.id ? ' active' : '');
-    button.textContent = category.label;
-    button.setAttribute('aria-pressed', activeCategory === category.id ? 'true' : 'false');
-    button.addEventListener('click', () => {
-      activeCategory = category.id;
-      activeTag = '';
-      renderTagFilters();
-      renderProducts();
-    });
-    categoryBar.appendChild(button);
+function productMatchesNode(product,node){
+  const aliases = nodeAliases(node);
+  return (product.tags || []).some(tag => {
+    const clean = normaliseTag(tag);
+    return aliases.some(alias => clean === alias || clean.includes(alias) || alias.includes(clean));
   });
-
-  const scopedProducts = productsForCategory(activeCategory);
-  const tags = [...new Set(scopedProducts.flatMap(product => product.tags || []))]
-    .sort((a,b) => a.localeCompare(b, 'en', { sensitivity:'base' }));
-
-  if (tags.length) {
-    const label = document.createElement('div');
-    label.className = 'filter-group-label';
-    label.textContent = activeCategory === 'all' ? 'Browse by tag' : 'Narrow down by tag';
-    tagBar.appendChild(label);
-
-    const addTagButton = (labelText, tag) => {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'filter-chip tag' + (activeTag === tag ? ' active' : '');
-      chip.textContent = labelText;
-      chip.setAttribute('aria-pressed', activeTag === tag ? 'true' : 'false');
-      chip.addEventListener('click', () => {
-        activeTag = tag;
-        renderTagFilters();
-        renderProducts();
+}
+function productsForNode(node){
+  return node ? allProducts.filter(product => productMatchesNode(product,node)) : allProducts;
+}
+function findMenuNode(path){
+  let level = SHOP_MENU, found = null;
+  for (const label of path) {
+    found = level.find(item => item.label === label);
+    if (!found) return null;
+    level = found.children || [];
+  }
+  return found;
+}
+function selectMenuNode(path){
+  activeMenuNode = findMenuNode(path);
+  activeTag = '';
+  activeMenuLabel = path[path.length - 1] || 'All Products';
+  closeMegaMenu();
+  renderTagFilters();
+  renderProducts();
+  document.querySelector('.products-section').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderTagFilters(){
+  const wrapper = document.getElementById('tag-refine');
+  const bar = document.getElementById('filter-tags');
+  const scoped = productsForNode(activeMenuNode);
+  const tags = [...new Set(scoped.flatMap(product => product.tags || []))]
+    .sort((a,b) => a.localeCompare(b,'en',{sensitivity:'base'}));
+  bar.innerHTML = '';
+  wrapper.classList.toggle('visible', !!activeMenuNode && tags.length > 0);
+  if (!activeMenuNode || !tags.length) return;
+  const all = document.createElement('button');
+  all.type='button'; all.className='filter-chip'+(!activeTag?' active':''); all.textContent='All tags';
+  all.addEventListener('click',()=>{activeTag='';renderTagFilters();renderProducts();});
+  bar.appendChild(all);
+  tags.forEach(tag=>{
+    const button=document.createElement('button');
+    button.type='button'; button.className='filter-chip'+(activeTag.toLocaleLowerCase()===tag.toLocaleLowerCase()?' active':'');
+    button.textContent=tag;
+    button.addEventListener('click',()=>{activeTag=tag;renderTagFilters();renderProducts();});
+    bar.appendChild(button);
+  });
+}
+function closeMegaMenu(){
+  document.getElementById('mega-panel').classList.remove('open');
+  document.querySelectorAll('.mega-trigger').forEach(button=>button.setAttribute('aria-expanded','false'));
+}
+function renderMegaMenu(){
+  const nav=document.getElementById('mega-nav');
+  nav.innerHTML='';
+  SHOP_MENU.forEach((category,index)=>{
+    const button=document.createElement('button');
+    button.type='button'; button.className='mega-trigger'; button.textContent=category.label;
+    button.setAttribute('aria-expanded','false');
+    button.addEventListener('click',()=>{
+      const panel=document.getElementById('mega-panel');
+      const wasOpen=panel.classList.contains('open') && button.getAttribute('aria-expanded')==='true';
+      closeMegaMenu();
+      if(wasOpen) return;
+      button.setAttribute('aria-expanded','true');
+      activeTopCategory=category;
+      document.getElementById('mega-panel-title').textContent=category.label;
+      document.getElementById('mega-view-all').textContent='Shop all '+category.label;
+      renderMegaColumns(category);
+      panel.classList.add('open');
+    });
+    nav.appendChild(button);
+  });
+}
+function renderMegaColumns(category){
+  const columns=document.getElementById('mega-columns');
+  columns.innerHTML='';
+  const groups=category.children || [category];
+  groups.forEach(node=>{
+    const column=document.createElement('div'); column.className='mega-column';
+    const title=document.createElement('button'); title.type='button'; title.className='mega-column-title';
+    title.textContent=node.label; title.addEventListener('click',()=>selectMenuNode([category.label,node.label]));
+    column.appendChild(title);
+    (node.children || []).forEach(child=>{
+      const childButton=document.createElement('button'); childButton.type='button'; childButton.className='mega-link level-2';
+      childButton.textContent=child.label; childButton.addEventListener('click',()=>selectMenuNode([category.label,node.label,child.label]));
+      column.appendChild(childButton);
+      (child.children || []).forEach(grandchild=>{
+        const leaf=document.createElement('button'); leaf.type='button'; leaf.className='mega-link level-3';
+        leaf.textContent=grandchild.label; leaf.addEventListener('click',()=>selectMenuNode([category.label,node.label,child.label,grandchild.label]));
+        column.appendChild(leaf);
       });
-      tagBar.appendChild(chip);
-    };
-
-    addTagButton('All tags', '');
-    tags.forEach(tag => addTagButton(tag, tag));
+    });
+    if(node.children && node.children.length){
+      const viewAll=document.createElement('button'); viewAll.type='button'; viewAll.className='mega-link view-all';
+      viewAll.textContent='View all '+node.label; viewAll.addEventListener('click',()=>selectMenuNode([category.label,node.label]));
+      column.appendChild(viewAll);
+    }
+    columns.appendChild(column);
+  });
+  if(!category.children){
+    const button=document.createElement('button'); button.type='button'; button.className='mega-link view-all';
+    button.textContent='Shop all '+category.label; button.addEventListener('click',()=>selectMenuNode([category.label]));
+    columns.appendChild(button);
   }
 }
+document.getElementById('mega-close').addEventListener('click',closeMegaMenu);
+document.getElementById('mega-view-all').addEventListener('click',()=>{
+  if(activeTopCategory) selectMenuNode([activeTopCategory.label]);
+});
+document.getElementById('all-products-button').addEventListener('click',()=>{
+  activeMenuNode=null;activeTag='';activeMenuLabel='All Products';renderTagFilters();renderProducts();closeMegaMenu();
+});
+document.addEventListener('click',event=>{
+  if(!event.target.closest('#mega-nav')&&!event.target.closest('#mega-panel')) closeMegaMenu();
+});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMegaMenu();});
 
 function showDebug(n){
   if (!/[?&]debug/.test(location.search)) return;
@@ -663,21 +854,18 @@ function showDebug(n){
 }
 
 function renderProducts(){
-  const categoryProducts = productsForCategory(activeCategory);
+  const categoryProducts = productsForNode(activeMenuNode);
   const visibleProducts = activeTag
     ? categoryProducts.filter(p => (p.tags || []).some(tag => tag.toLocaleLowerCase() === activeTag.toLocaleLowerCase()))
     : categoryProducts;
-  const categoryLabel = activeCategory === 'all'
-    ? 'All Products'
-    : activeCategory === 'other'
-      ? 'Other Products'
-      : FILTER_GROUPS.find(group => group.id === activeCategory).label;
-  const heading = activeTag || categoryLabel;
+  const heading = activeTag || activeMenuLabel;
 
   document.getElementById('products-title').textContent = heading;
   document.getElementById('products-sub').textContent = activeTag
     ? `Showing products tagged “${activeTag}” · ${visibleProducts.length} items`
-    : `Showing ${categoryLabel.toLowerCase()} · ${visibleProducts.length} items`;
+    : activeMenuNode
+      ? `Showing ${activeMenuLabel.toLowerCase()} · ${visibleProducts.length} items`
+      : `Browse the full Wild Coast Gaming catalogue · ${visibleProducts.length} items`;
 
   const grid = document.getElementById('product-grid');
   grid.innerHTML = '';
@@ -754,6 +942,7 @@ document.getElementById('cart-checkout').addEventListener('click', () => {
 });
 if (!LIVE) document.getElementById('demo-banner').style.display = 'block';
 updateCartButton();
+renderMegaMenu();
 if (LIVE && cart.id) refreshCart().catch(e => {
   console.warn('Could not refresh saved Shopify basket:', e);
 });
