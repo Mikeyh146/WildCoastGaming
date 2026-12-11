@@ -65,18 +65,10 @@
     border:1px solid rgba(255,255,255,0.18);
     background:rgba(255,255,255,0.06);
     font-size:0.76rem; font-weight:600; color:var(--mist);
-    cursor:pointer; transition:all 0.25s ease;
+    cursor:pointer; transition:all 0.25s ease; font-family:inherit;
   }
   .filter-chip.active{ background:var(--orange); color:#1a0e05; border-color:var(--orange); }
   .filter-chip:hover:not(.active){ border-color:var(--orange); color:var(--bg); }
-
-  .crumbs{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:16px; font-size:0.8rem; min-height:20px; }
-  .crumb{ color:var(--mist); cursor:pointer; font-weight:600; }
-  .crumb:hover{ color:var(--orange); }
-  .crumb.current{ color:var(--bg); cursor:default; }
-  .crumb-sep{ color:rgba(255,255,255,0.3); }
-
-  .tile-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:14px; }
 
   .glass{
     position:relative;
@@ -206,7 +198,6 @@
     .nav-links a{ font-size:0.6rem; }
     .hero{ height:38vh; }
     .cards-band{ padding:26px 14px 34px; }
-    .tile-grid{ grid-template-columns:repeat(2, 1fr); gap:10px; }
     .products-section{ padding:30px 14px 60px; }
     .product-grid{ grid-template-columns:repeat(2, 1fr); gap:12px; }
     .modal-box{ width:100%; height:100%; max-height:none; border-radius:0; }
@@ -261,15 +252,9 @@
 
 <div class="cards-band">
   <div class="cards-inner">
-    <div class="filter-bar" id="filter-bar">
-      <div class="filter-chip active" data-filter="all">All</div>
-      <div class="filter-chip" data-filter="tabletop">Warhammer &amp; Tabletop</div>
-      <div class="filter-chip" data-filter="tcg">Trading Card Games</div>
-      <div class="filter-chip" data-filter="rpg">RPG</div>
-      <div class="filter-chip" data-filter="paint">Paint &amp; Tools</div>
+    <div class="filter-bar" id="filter-bar" aria-label="Filter products by Shopify tag">
+      <button class="filter-chip active" type="button" data-tag="" aria-pressed="true">All products</button>
     </div>
-    <div class="crumbs" id="crumbs"></div>
-    <div class="tile-grid" id="tile-grid"></div>
   </div>
 </div>
 
@@ -365,55 +350,6 @@ const SHOPIFY_TOKEN  = (window.WCG_CONFIG && window.WCG_CONFIG.token) || '';  //
 const SHOPIFY_API_VERSION = '2026-04'; // Shopify retires versions yearly, so bump this occasionally
 const LIVE = !!SHOPIFY_TOKEN;
 
-/* ---------------- catalog: navigation tree -> Shopify collection handles ---------------- */
-const CATALOG = {
-  'games-workshop': { name:'Games Workshop', category:'tabletop', children:{
-    'aos': { name:'Age of Sigmar', children:{
-      'models':  { name:'Models',  collection:'492773048423' },
-      'paint':   { name:'Paint',   children:{ 'studio-paints': { name:'Studio Paints', collection:'492773081191' } }},
-      'storage': { name:'Storage', collection:'492773179495' },
-    }},
-    '40k': { name:'Warhammer 40,000', children:{
-      'models': { name:'Models', children:{
-        'orks':          { name:'Orks',                  collection:'492773212263' },
-        'space-marines': { name:'Space Marines Faction', collection:'492773113959' },
-      }},
-      'paint':       { name:'Paint',       children:{ 'studio-paints': { name:'Studio Paints', collection:'492773146727' } }},
-      'storage':     { name:'Storage',     collection:'492773277799' },
-    }},
-  }},
-  'magic': { name:'Magic: The Gathering', category:'tcg', children:{
-    'commander-decks': { name:'Commander Decks', collection:'492773245031' },
-    'booster-packs':   { name:'Booster Packs',   collection:'492773310567' },
-    'booster-boxes':   { name:'Booster Boxes',   collection:'492773343335' },
-    'accessories': { name:'Accessories', children:{
-      'sleeves': { name:'Sleeves',    collection:'492773408871' },
-      'boxes':   { name:'Deck Boxes', collection:'492773441639' },
-    }},
-  }},
-  'tabletop accessories': { name:'Battle Mat', category:'tabletop', children:{
-    'battle-mats': { name:'Battle Mats', collection:'493720764519' },
-  }},
-  'pokemon': { name:'Pokémon', category:'tcg', children:{
-    'booster-packs':     { name:'Booster Packs',       collection:'492773376103' },
-    'elite-trainer-box': { name:'Elite Trainer Boxes', collection:'492773474407' },
-    'accessories': { name:'Accessories', children:{ 'sleeves': { name:'Sleeves', collection:'492773539943' } }},
-  }},
-  'dnd': { name:'Dungeons & Dragons', category:'rpg', children:{
-    'core-rules':       { name:'Core Rulebooks',     collection:'492773572711' },
-    'dice-accessories': { name:'Dice & Accessories', collection:'492773671015' },
-  }},
-  'paint-tools': { name:'Paint & Tools', category:'paint', children:{
-    'paints':   { name:'Paints',   collection:['493720862823', '493720895591'] },  // AP Speed Paints + AK Paints
-    'brushes':  { name:'Brushes',  collection:'492773507175' },
-    'palettes': { name:'Palettes', collection:['492773638247', '493720993895'] },  // Paint Palettes + AP Wet Pallet
-    'basing':   { name:'Basing',   collection:['493720928359', '493721124967'] },  // AP Basing + Model Basing
-    'primer':   { name:'Primer',   collection:'492773605479' },
-  }},
-};
-// A collection can be a Shopify collection ID (the number at the end of its admin web address)
-// or a handle. Use a list [ 'id1', 'id2' ] to combine several collections on one card.
-
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------------- Shopify Storefront API ---------------- */
@@ -428,41 +364,42 @@ async function shopifyQuery(query, variables = {}){
   return json.data;
 }
 
-const PRODUCT_FIELDS = `id title availableForSale featuredImage{ url altText } priceRange{ minVariantPrice{ amount } } variants(first:1){ nodes{ id } }`;
+const PRODUCT_FIELDS = `id title tags availableForSale featuredImage{ url altText } priceRange{ minVariantPrice{ amount } } variants(first:1){ nodes{ id } }`;
+
 const normalise = p => ({
-  id: p.id, name: p.title, available: p.availableForSale,
-  price: parseFloat(p.priceRange.minVariantPrice.amount),
-  image: p.featuredImage ? p.featuredImage.url : null,
-  variantId: p.variants.nodes[0] ? p.variants.nodes[0].id : null
+  id:p.id,
+  name:p.title,
+  tags:(p.tags || []).map(tag => String(tag).trim()).filter(Boolean),
+  available:p.availableForSale,
+  price:parseFloat(p.priceRange.minVariantPrice.amount),
+  image:p.featuredImage ? p.featuredImage.url : null,
+  variantId:p.variants.nodes[0] ? p.variants.nodes[0].id : null
 });
 
-const LEAF_NAMES = {};
-(function walk(children){ Object.values(children).forEach(n => { if (n.collection) [].concat(n.collection).forEach(h => LEAF_NAMES[h] = n.name); else walk(n.children); }); })(CATALOG);
-
-function collectHandles(node){
-  if (node.collection) return [].concat(node.collection);
-  return Object.values(node.children).flatMap(collectHandles);
-}
-
-async function getProducts(handles, newest){
+async function getProducts(){
   if (!LIVE) {
-    // demo data so the design can be tested before Shopify is connected
-    const list = (newest ? Object.keys(LEAF_NAMES).slice(0, 8) : handles);
-    return list.flatMap((h, i) => [1, 2].slice(0, newest ? 1 : 2).map(n => ({
-      id: h + n, name: `${LEAF_NAMES[h]} — sample item ${n}`, price: 4.99 + i * 3 + n, image: null, variantId: null, available: true
-    })));
+    return [
+      { id:'demo-1', name:'Sample Warhammer miniature', tags:['40k','space marines'], price:24.99, image:null, variantId:null, available:true },
+      { id:'demo-2', name:'Sample Magic booster pack', tags:['mtg','play booster'], price:5.99, image:null, variantId:null, available:true },
+      { id:'demo-3', name:'Sample paint set', tags:['model accessories','paint and build','paints'], price:19.99, image:null, variantId:null, available:true }
+    ];
   }
-  if (newest) {
-    const data = await shopifyQuery(`{ products(first:8, sortKey:CREATED_AT, reverse:true){ nodes{ ${PRODUCT_FIELDS} } } }`);
-    return data.products.nodes.map(normalise);
+
+  // Read every product page so tag filters cover the whole Shopify catalogue.
+  const all = [];
+  let after = null;
+  let hasNextPage = true;
+  while (hasNextPage) {
+    const data = await shopifyQuery(
+      `query($after:String){ products(first:100, sortKey:CREATED_AT, reverse:true, after:$after){ nodes{ ${PRODUCT_FIELDS} } pageInfo{ hasNextPage endCursor } } }`,
+      { after }
+    );
+    const connection = data.products;
+    all.push(...connection.nodes.map(normalise));
+    hasNextPage = connection.pageInfo.hasNextPage;
+    after = connection.pageInfo.endCursor;
   }
-  const body = handles.map((h, i) => `c${i}: collection(${/^\d+$/.test(h) ? `id:"gid://shopify/Collection/${h}"` : `handle:"${h}"`}){ products(first:24){ nodes{ ${PRODUCT_FIELDS} } } }`).join('\n');
-  const data = await shopifyQuery(`{ ${body} }`);
-  const seen = new Map();
-  const vals = Object.values(data);
-  window.__wcgDebug = { asked: handles.length, found: vals.filter(Boolean).length };
-  vals.forEach(c => { if (c) c.products.nodes.forEach(p => seen.set(p.id, normalise(p))); });
-  return [...seen.values()];
+  return all;
 }
 
 /* ---------------- Shopify basket ---------------- */
@@ -628,149 +565,60 @@ async function addToCart(variantId, btn){
 }
 
 
-/* ---------------- state ---------------- */
-let branchPath = [];      // path of BRANCH nodes drilled into (drives which tiles CARDS shows)
-let selectedLeaf = null;  // key of a leaf tile selected within the current tile grid
-let activeFilter = 'all';
+/* ---------------- tag-filter state ---------------- */
+let activeTag = '';
+let allProducts = [];
 
-function labelForCategory(cat){
-  return { tabletop:'Warhammer & Tabletop', tcg:'Trading Card Games', rpg:'RPG', paint:'Paint & Tools' }[cat] || '';
-}
+function renderTagFilters(products){
+  const tags = [...new Set(products.flatMap(p => p.tags || []))]
+    .sort((a,b) => a.localeCompare(b, 'en', { sensitivity:'base' }));
+  const bar = document.getElementById('filter-bar');
+  bar.innerHTML = '';
 
-function nodeAtPath(path){
-  let node = { children: CATALOG };
-  for (const key of path) node = node.children[key];
-  return node;
-}
-
-
-/* ---------------- render: cards band ---------------- */
-function renderCards(){
-  const currentNode = nodeAtPath(branchPath);
-  const children = currentNode.children;
-
-  // breadcrumb
-  const crumbsEl = document.getElementById('crumbs');
-  crumbsEl.innerHTML = '';
-  const rootCrumb = document.createElement('span');
-  rootCrumb.className = 'crumb' + (branchPath.length === 0 && !selectedLeaf ? ' current' : '');
-  rootCrumb.textContent = 'Shop';
-  rootCrumb.addEventListener('click', () => { branchPath = []; selectedLeaf = null; renderCards(); renderProducts(); });
-  crumbsEl.appendChild(rootCrumb);
-
-  let walk = { children: CATALOG };
-  branchPath.forEach((key, i) => {
-    const sep = document.createElement('span');
-    sep.className = 'crumb-sep';
-    sep.textContent = '›';
-    crumbsEl.appendChild(sep);
-    walk = walk.children[key];
-    const c = document.createElement('span');
-    c.className = 'crumb' + (i === branchPath.length - 1 && !selectedLeaf ? ' current' : '');
-    c.textContent = walk.name;
-    const depth = i + 1;
-    c.addEventListener('click', () => { branchPath = branchPath.slice(0, depth); selectedLeaf = null; renderCards(); renderProducts(); });
-    crumbsEl.appendChild(c);
-  });
-  if (selectedLeaf) {
-    const sep = document.createElement('span');
-    sep.className = 'crumb-sep';
-    sep.textContent = '›';
-    crumbsEl.appendChild(sep);
-    const c = document.createElement('span');
-    c.className = 'crumb current';
-    c.textContent = children[selectedLeaf].name;
-    crumbsEl.appendChild(c);
-  }
-
-  // filter bar only meaningful at root
-  document.getElementById('filter-bar').style.display = branchPath.length === 0 ? 'flex' : 'none';
-
-  // tile grid
-  const grid = document.getElementById('tile-grid');
-  grid.innerHTML = '';
-  Object.entries(children).forEach(([key, child]) => {
-    if (branchPath.length === 0 && activeFilter !== 'all' && child.category !== activeFilter) return;
-
-    const isBranch = !!child.children;
-    const isActive = isBranch ? false : selectedLeaf === key;
-
-    const tile = document.createElement('div');
-    tile.className = 'glass' + (isActive ? ' active' : '');
-
-    if (branchPath.length === 0) {
-      tile.innerHTML = `<div class="tile-icon">${ICONS.brand}</div><div class="tile-name">${child.name}</div><div class="tile-sub">${labelForCategory(child.category)}</div>`;
-    } else {
-      const countLabel = child.collection ? 'Products' : `${Object.keys(child.children).length} categories`;
-      tile.innerHTML = `
-        <div class="tile-row">
-          <div class="tile-icon">${ICONS.folder}</div>
-          <div>
-            <div class="tile-name">${child.name}</div>
-            <div class="tile-count">${countLabel}</div>
-          </div>
-          ${isBranch ? `<span class="tile-chevron">${ICONS.chevron}</span>` : ''}
-        </div>`;
-    }
-
-    tile.addEventListener('click', () => {
-      if (isBranch) {
-        branchPath = [...branchPath, key];
-        selectedLeaf = null;
-      } else {
-        selectedLeaf = selectedLeaf === key ? null : key;
-      }
-      renderCards();
+  const addChip = (label, tag) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'filter-chip' + (activeTag === tag ? ' active' : '');
+    chip.textContent = label;
+    chip.dataset.tag = tag;
+    chip.setAttribute('aria-pressed', activeTag === tag ? 'true' : 'false');
+    chip.addEventListener('click', () => {
+      activeTag = tag;
+      renderTagFilters(allProducts);
       renderProducts();
     });
+    bar.appendChild(chip);
+  };
 
-    attachGlow(tile);
-    grid.appendChild(tile);
-  });
+  addChip('All products', '');
+  tags.forEach(tag => addChip(tag, tag));
 }
 
-/* ---------------- render: products (always visible) ---------------- */
-let renderToken = 0;
 function showDebug(n){
   if (!/[?&]debug/.test(location.search)) return;
   const d = window.__wcgDebug || {};
   const el = document.getElementById('products-sub');
-  el.textContent += ` [debug: token ${LIVE ? 'set' : 'MISSING'}, ${d.found !== undefined ? d.found + ' of ' + d.asked + ' collections found' : ''}${d.error ? ', error: ' + d.error : ''}, ${n} products]`;
+  el.textContent += ` [debug: token ${LIVE ? 'set' : 'MISSING'}${d.error ? ', error: ' + d.error : ''}, ${n} products]`;
 }
-async function renderProducts(){
-  const token = ++renderToken;
-  const currentNode = nodeAtPath(branchPath);
-  let contextNode = null, title, sub;
 
-  if (selectedLeaf) {
-    contextNode = currentNode.children[selectedLeaf];
-    title = contextNode.name; sub = 'Showing everything in this category';
-  } else if (branchPath.length > 0) {
-    contextNode = currentNode;
-    title = currentNode.name; sub = 'Showing everything under this selection';
-  } else {
-    title = 'Newest Arrivals'; sub = 'Fresh in at Wild Coast Gaming';
-  }
-  document.getElementById('products-title').textContent = title;
-  document.getElementById('products-sub').textContent = sub;
+function renderProducts(){
+  const visibleProducts = activeTag
+    ? allProducts.filter(p => (p.tags || []).some(tag => tag.toLocaleLowerCase() === activeTag.toLocaleLowerCase()))
+    : allProducts;
+
+  document.getElementById('products-title').textContent = activeTag || 'All Products';
+  document.getElementById('products-sub').textContent = activeTag
+    ? `Showing products tagged “${activeTag}” · ${visibleProducts.length} items`
+    : `Browse the full Wild Coast Gaming catalogue · ${visibleProducts.length} items`;
 
   const grid = document.getElementById('product-grid');
-  grid.innerHTML = '<div class="products-sub">Loading…</div>';
-
-  let products = [];
-  try {
-    products = contextNode ? await getProducts(collectHandles(contextNode), false) : await getProducts(null, true);
-  } catch (e) {
-    window.__wcgDebug = { error: String(e.message || e).slice(0, 300) };
-    if (token === renderToken) { grid.innerHTML = '<div class="products-sub">Couldn\'t load products right now — please try again.</div>'; showDebug(0); }
+  grid.innerHTML = '';
+  if (!visibleProducts.length) {
+    grid.innerHTML = '<div class="products-sub">No products have this tag yet.</div>';
     return;
   }
-  if (token !== renderToken) return; // a newer tap has taken over
 
-  showDebug(products.length);
-  if (!products.length) { grid.innerHTML = '<div class="products-sub">Nothing here yet — check back soon.</div>'; return; }
-  grid.innerHTML = '';
-  products.forEach(p => {
+  visibleProducts.forEach(p => {
     const card = document.createElement('div');
     card.className = 'product-card';
     card.innerHTML = `
@@ -778,7 +626,7 @@ async function renderProducts(){
       <div class="product-info">
         <div class="product-name">${esc(p.name)}</div>
         <div class="product-price-row">
-          <span class="product-price">£${p.price.toFixed(2)}</span>
+          <span class="product-price">£${Number(p.price || 0).toFixed(2)}</span>
           <button class="add-btn">${!LIVE ? 'Demo' : p.available ? 'Add' : 'Sold out'}</button>
         </div>
       </div>`;
@@ -787,16 +635,22 @@ async function renderProducts(){
     else btn.addEventListener('click', () => addToCart(p.variantId, btn));
     grid.appendChild(card);
   });
+  showDebug(visibleProducts.length);
 }
 
-document.querySelectorAll('.filter-chip').forEach(chip => {
-  chip.addEventListener('click', () => {
-    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
-    chip.classList.add('active');
-    activeFilter = chip.dataset.filter;
-    renderCards();
-  });
-});
+async function loadCatalogue(){
+  const grid = document.getElementById('product-grid');
+  grid.innerHTML = '<div class="products-sub">Loading products…</div>';
+  try {
+    allProducts = await getProducts();
+    renderTagFilters(allProducts);
+    renderProducts();
+  } catch (e) {
+    window.__wcgDebug = { error:String(e.message || e).slice(0,300) };
+    grid.innerHTML = '<div class="products-sub">Couldn’t load products right now — please try again.</div>';
+    showDebug(0);
+  }
+}
 
 /* ---------------- pointer glow only (no tilt) ---------------- */
 function attachGlow(el){
@@ -835,8 +689,7 @@ updateCartButton();
 if (LIVE && cart.id) refreshCart().catch(e => {
   console.warn('Could not refresh saved Shopify basket:', e);
 });
-renderCards();
-renderProducts();
+loadCatalogue();
 
 /* ---------------- booking popup ---------------- */
 (function(){
