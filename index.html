@@ -59,7 +59,10 @@
   }
   .cards-inner{ max-width:1100px; margin:0 auto; }
 
-  .filter-bar{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:22px; }
+  .filter-groups{ display:flex; flex-direction:column; gap:15px; }
+  .filter-category-bar{ display:flex; gap:9px; flex-wrap:wrap; justify-content:center; }
+  .filter-tag-bar{ display:flex; gap:7px; flex-wrap:wrap; justify-content:center; padding-top:13px; border-top:1px solid rgba(255,255,255,0.12); }
+  .filter-group-label{ width:100%; text-align:center; color:var(--mist); font-size:0.67rem; letter-spacing:0.13em; text-transform:uppercase; margin-bottom:2px; }
   .filter-chip{
     padding:8px 16px; border-radius:999px;
     border:1px solid rgba(255,255,255,0.18);
@@ -69,6 +72,10 @@
   }
   .filter-chip.active{ background:var(--orange); color:#1a0e05; border-color:var(--orange); }
   .filter-chip:hover:not(.active){ border-color:var(--orange); color:var(--bg); }
+  .filter-chip.category{ padding:10px 17px; color:#fff; border-color:rgba(51,167,183,0.42); background:rgba(51,167,183,0.12); }
+  .filter-chip.category.active{ background:var(--teal); color:#071923; border-color:var(--teal); }
+  .filter-chip.tag{ padding:7px 12px; font-size:0.7rem; }
+  .filter-chip.tag.active{ background:var(--orange); color:#1a0e05; border-color:var(--orange); }
 
   .glass{
     position:relative;
@@ -252,8 +259,11 @@
 
 <div class="cards-band">
   <div class="cards-inner">
-    <div class="filter-bar" id="filter-bar" aria-label="Filter products by Shopify tag">
-      <button class="filter-chip active" type="button" data-tag="" aria-pressed="true">All products</button>
+    <div class="filter-groups" aria-label="Grouped product filters">
+      <div class="filter-category-bar" id="filter-categories" aria-label="Product categories">
+        <button class="filter-chip category active" type="button">All products</button>
+      </div>
+      <div class="filter-tag-bar" id="filter-tags" aria-label="Filter within selected category"></div>
     </div>
   </div>
 </div>
@@ -565,33 +575,84 @@ async function addToCart(variantId, btn){
 }
 
 
-/* ---------------- tag-filter state ---------------- */
+/* ---------------- grouped tag-filter state ---------------- */
+let activeCategory = 'all';
 let activeTag = '';
 let allProducts = [];
 
-function renderTagFilters(products){
-  const tags = [...new Set(products.flatMap(p => p.tags || []))]
-    .sort((a,b) => a.localeCompare(b, 'en', { sensitivity:'base' }));
-  const bar = document.getElementById('filter-bar');
-  bar.innerHTML = '';
+const FILTER_GROUPS = [
+  { id:'40k', label:'Warhammer 40,000', matches: tag => /(^| )(40k|40,000|warhammer 40k|space marines|imperium|xenos|tyranids|orks|ork|necrons|aeldari|eldar|chaos space marines|adeptus|astartes|death guard|thousand sons|world eaters|genestealer|tau|t au)( |$)/i.test(tag) || /adeptus mechanicus|astra militarum|imperial knights|sisters of battle|custodes/i.test(tag) },
+  { id:'aos', label:'Age of Sigmar', matches: tag => /age of sigmar|(^| )(aos|stormcast|sigmar|seraphon|orruk|orruks|gloomspite|sylvaneth|cities of sigmar|fyreslayers|kharadron|ossiarch|flesh-eater|soulblight|slaves to darkness|armies of chaos|beasts of chaos|disciples of tzeentch|maggotkin)( |$)/i.test(tag) },
+  { id:'mtg', label:'Magic: The Gathering', matches: tag => /(^| )(mtg|magic the gathering|magic|play booster|draft booster|set booster|collector booster|commander deck|commander|standard|modern|pioneer|secret lair)( |$)/i.test(tag) },
+  { id:'hobby', label:'Paint & Hobby', matches: tag => /paint|brush|model accessories|modelling|modeling|hobby|build|glue|tools|primer|technical|technicial|citadel|vallejo|army painter/i.test(tag) },
+  { id:'gaming', label:'Gaming Accessories', matches: tag => /gaming acessories|gaming accessories|card sleeves|sleeves|deck box|deckbox|playmat|dice|table top|tabletop|rpg|roleplay|role-playing|dungeons|dragon|miniature|accessories/i.test(tag) }
+];
 
-  const addChip = (label, tag) => {
-    const chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = 'filter-chip' + (activeTag === tag ? ' active' : '');
-    chip.textContent = label;
-    chip.dataset.tag = tag;
-    chip.setAttribute('aria-pressed', activeTag === tag ? 'true' : 'false');
-    chip.addEventListener('click', () => {
-      activeTag = tag;
-      renderTagFilters(allProducts);
+function categoryForTag(tag){
+  const clean = String(tag || '').trim().toLocaleLowerCase();
+  for (const group of FILTER_GROUPS) if (group.matches(clean)) return group.id;
+  return 'other';
+}
+
+function productsForCategory(category){
+  if (category === 'all') return allProducts;
+  return allProducts.filter(product => (product.tags || []).some(tag => categoryForTag(tag) === category));
+}
+
+function renderTagFilters(){
+  const categoryBar = document.getElementById('filter-categories');
+  const tagBar = document.getElementById('filter-tags');
+  categoryBar.innerHTML = '';
+  tagBar.innerHTML = '';
+
+  const categories = [
+    { id:'all', label:'All products' },
+    ...FILTER_GROUPS.map(({id,label}) => ({id,label})),
+    { id:'other', label:'Other' }
+  ].filter(category => category.id === 'all' || productsForCategory(category.id).length > 0);
+
+  categories.forEach(category => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'filter-chip category' + (activeCategory === category.id ? ' active' : '');
+    button.textContent = category.label;
+    button.setAttribute('aria-pressed', activeCategory === category.id ? 'true' : 'false');
+    button.addEventListener('click', () => {
+      activeCategory = category.id;
+      activeTag = '';
+      renderTagFilters();
       renderProducts();
     });
-    bar.appendChild(chip);
-  };
+    categoryBar.appendChild(button);
+  });
 
-  addChip('All products', '');
-  tags.forEach(tag => addChip(tag, tag));
+  const scopedProducts = productsForCategory(activeCategory);
+  const tags = [...new Set(scopedProducts.flatMap(product => product.tags || []))]
+    .sort((a,b) => a.localeCompare(b, 'en', { sensitivity:'base' }));
+
+  if (tags.length) {
+    const label = document.createElement('div');
+    label.className = 'filter-group-label';
+    label.textContent = activeCategory === 'all' ? 'Browse by tag' : 'Narrow down by tag';
+    tagBar.appendChild(label);
+
+    const addTagButton = (labelText, tag) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'filter-chip tag' + (activeTag === tag ? ' active' : '');
+      chip.textContent = labelText;
+      chip.setAttribute('aria-pressed', activeTag === tag ? 'true' : 'false');
+      chip.addEventListener('click', () => {
+        activeTag = tag;
+        renderTagFilters();
+        renderProducts();
+      });
+      tagBar.appendChild(chip);
+    };
+
+    addTagButton('All tags', '');
+    tags.forEach(tag => addTagButton(tag, tag));
+  }
 }
 
 function showDebug(n){
@@ -602,14 +663,21 @@ function showDebug(n){
 }
 
 function renderProducts(){
+  const categoryProducts = productsForCategory(activeCategory);
   const visibleProducts = activeTag
-    ? allProducts.filter(p => (p.tags || []).some(tag => tag.toLocaleLowerCase() === activeTag.toLocaleLowerCase()))
-    : allProducts;
+    ? categoryProducts.filter(p => (p.tags || []).some(tag => tag.toLocaleLowerCase() === activeTag.toLocaleLowerCase()))
+    : categoryProducts;
+  const categoryLabel = activeCategory === 'all'
+    ? 'All Products'
+    : activeCategory === 'other'
+      ? 'Other Products'
+      : FILTER_GROUPS.find(group => group.id === activeCategory).label;
+  const heading = activeTag || categoryLabel;
 
-  document.getElementById('products-title').textContent = activeTag || 'All Products';
+  document.getElementById('products-title').textContent = heading;
   document.getElementById('products-sub').textContent = activeTag
     ? `Showing products tagged “${activeTag}” · ${visibleProducts.length} items`
-    : `Browse the full Wild Coast Gaming catalogue · ${visibleProducts.length} items`;
+    : `Showing ${categoryLabel.toLowerCase()} · ${visibleProducts.length} items`;
 
   const grid = document.getElementById('product-grid');
   grid.innerHTML = '';
@@ -643,7 +711,7 @@ async function loadCatalogue(){
   grid.innerHTML = '<div class="products-sub">Loading products…</div>';
   try {
     allProducts = await getProducts();
-    renderTagFilters(allProducts);
+    renderTagFilters();
     renderProducts();
   } catch (e) {
     window.__wcgDebug = { error:String(e.message || e).slice(0,300) };
