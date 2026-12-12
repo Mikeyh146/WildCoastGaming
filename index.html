@@ -240,6 +240,22 @@
   .more-btn:hover{ background:var(--ink); color:var(--bg); }
   .more-btn.primary{ background:var(--orange); border-color:var(--orange); color:#1a0e05; }
   @media (max-width:640px){ .products-panel{ padding:18px 12px 22px; border-radius:16px; } }
+  /* ---- header: white logo bar, menu blends into the hero ---- */
+  .site-nav{ background:#fff; backdrop-filter:none; -webkit-backdrop-filter:none; padding:10px 24px; border-bottom:1px solid rgba(16,38,61,0.1); }
+  .logo-img{ height:64px; mix-blend-mode:normal; }
+  .site-nav .nav-links a{ color:var(--ink); font-weight:700; font-size:0.74rem; border-bottom:2px solid var(--teal); }
+  .site-nav .nav-links a:hover{ color:var(--teal); }
+  .cards-band{ background:#10263D; padding:2px 24px 10px; }
+  .mega-nav{ background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none; border:0; padding:0; }
+  .mega-trigger{ color:#fff; font-size:0.76rem; letter-spacing:0.05em; }
+  .hero::before{ content:""; position:absolute; top:0; left:0; right:0; height:90px; z-index:2; pointer-events:none; background:linear-gradient(#10263D, rgba(16,38,61,0)); }
+  @media (max-width:640px){
+    .site-nav{ padding:8px 14px; }
+    .logo-img{ height:46px; }
+    .cards-band{ padding:0 14px 8px; }
+    .mega-trigger{ font-size:0.66rem; padding:14px 10px; }
+    .mega-panel{ top:122px; max-height:calc(100vh - 140px); }
+  }
 </style>
 <link rel="icon" href="/images/Wlogo.jpg">
 <meta property="og:title" content="Wild Coast Gaming">
@@ -252,7 +268,7 @@
 
 <div class="mock-banner" id="demo-banner" style="display:none">Demo mode — sample products shown until the Shopify connection is switched on.</div>
 
-<nav>
+<nav class="site-nav">
   <a class="logo-link" href="/"><img class="logo-img" src="/images/Wlogo.jpg" alt="Wild Coast Gaming" onerror="this.replaceWith(document.createTextNode('WILD COAST GAMING'))"></a>
   <ul class="nav-links">
     <li><a href="https://wildcoastgaming-store.myshopify.com/account" id="login-link">Login</a></li>
