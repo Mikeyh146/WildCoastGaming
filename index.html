@@ -248,13 +248,27 @@
   .cards-band{ background:#10263D; padding:2px 24px 10px; }
   .mega-nav{ background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none; border:0; padding:0; }
   .mega-trigger{ color:#fff; font-size:0.76rem; letter-spacing:0.05em; }
-  .hero::before{ content:""; position:absolute; top:0; left:0; right:0; height:90px; z-index:2; pointer-events:none; background:linear-gradient(#10263D, rgba(16,38,61,0)); }
+  .hero::after{ content:""; position:absolute; bottom:0; left:0; right:0; height:70px; z-index:2; pointer-events:none; background:linear-gradient(rgba(16,38,61,0), #10263D); }
   @media (max-width:640px){
     .site-nav{ padding:8px 14px; }
     .logo-img{ height:46px; }
     .cards-band{ padding:0 14px 8px; }
     .mega-trigger{ font-size:0.66rem; padding:14px 10px; }
     .mega-panel{ top:122px; max-height:calc(100vh - 140px); }
+  }
+  .info-banner{ background:#0d2033; color:var(--bg); border-bottom:1px solid rgba(255,255,255,0.08); }
+  .info-inner{ max-width:1200px; margin:0 auto; padding:9px 24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 24px; font-size:0.74rem; }
+  .info-social, .info-items{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; }
+  .info-social a{ display:inline-flex; align-items:center; gap:7px; color:var(--bg); text-decoration:none; font-weight:700; }
+  .info-social a:hover, .info-items a:hover{ color:var(--orange); }
+  .info-social svg{ width:16px; height:16px; }
+  .info-items span, .info-items a{ color:var(--mist); text-decoration:none; }
+  .info-items b{ color:#fff; font-weight:700; }
+  .soon{ font-style:normal; border:1px solid rgba(255,140,66,0.6); color:var(--orange); border-radius:999px; padding:2px 9px; margin-left:4px; font-family:'Orbitron',sans-serif; font-size:0.58rem; letter-spacing:0.06em; text-transform:uppercase; }
+  @media (max-width:640px){
+    .info-inner{ padding:8px 14px; justify-content:center; text-align:center; font-size:0.7rem; }
+    .info-social, .info-items{ justify-content:center; }
+    .mega-panel{ position:absolute; left:0; right:0; top:100%; max-height:70vh; overflow-y:auto; }
   }
 </style>
 <link rel="icon" href="/images/Wlogo.jpg">
@@ -275,23 +289,16 @@
   </ul>
 </nav>
 
-<div class="cards-band">
-  <div class="cards-inner">
-    <nav class="mega-nav" id="mega-nav" aria-label="Shop categories"></nav>
-    <div class="mega-panel" id="mega-panel" aria-label="Category menu">
-      <div class="mega-panel-heading">
-        <strong id="mega-panel-title">Shop</strong>
-        <div class="mega-panel-actions">
-          <button class="mega-view-all" id="mega-view-all" type="button">Shop all</button>
-          <button class="mega-close" id="mega-close" type="button" aria-label="Close menu">×</button>
-        </div>
-      </div>
-      <div class="mega-columns" id="mega-columns"></div>
+<div class="info-banner">
+  <div class="info-inner">
+    <div class="info-social">
+      <a href="https://www.facebook.com/share/1DQQ3DRkhT/?mibextid=wwXIfr" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>Facebook</a>
+      <a href="https://www.instagram.com/YOUR_INSTAGRAM_NAME" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>Instagram</a>
     </div>
-    <button class="mega-mobile-toggle" id="all-products-button" type="button">View all products</button>
-    <div class="tag-refine" id="tag-refine">
-      <div class="tag-refine-label">Refine further using product tags</div>
-      <div class="filter-tag-bar" id="filter-tags" aria-label="Filter by Shopify product tags"></div>
+    <div class="info-items">
+      <span><b>Click &amp; Collect</b> in shop</span>
+      <a href="tel:YOUR_PHONE_NUMBER"><b>Call us</b> for more product info</a>
+      <span><b>Games Hall</b> <em class="soon">Coming soon</em></span>
     </div>
   </div>
 </div>
@@ -320,6 +327,27 @@
 </div>
 
 
+
+<div class="cards-band">
+  <div class="cards-inner">
+    <nav class="mega-nav" id="mega-nav" aria-label="Shop categories"></nav>
+    <div class="mega-panel" id="mega-panel" aria-label="Category menu">
+      <div class="mega-panel-heading">
+        <strong id="mega-panel-title">Shop</strong>
+        <div class="mega-panel-actions">
+          <button class="mega-view-all" id="mega-view-all" type="button">Shop all</button>
+          <button class="mega-close" id="mega-close" type="button" aria-label="Close menu">×</button>
+        </div>
+      </div>
+      <div class="mega-columns" id="mega-columns"></div>
+    </div>
+    <button class="mega-mobile-toggle" id="all-products-button" type="button">View all products</button>
+    <div class="tag-refine" id="tag-refine">
+      <div class="tag-refine-label">Refine further using product tags</div>
+      <div class="filter-tag-bar" id="filter-tags" aria-label="Filter by Shopify product tags"></div>
+    </div>
+  </div>
+</div>
 
 <div class="products-section">
   <div class="products-panel">
