@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wild Coast Gaming — Tabletop, Cards &amp; Miniatures, Pembrokeshire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#10263D; --bg:#F5F4F0; --slate:#4B5663; --teal:#33A7B7; --mist:#C8CCD1;
+    --orange:#FF8C42;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html{ scroll-behavior:smooth; }
+  body{ font-family:'Manrope',sans-serif; color:var(--ink); background:var(--bg); min-height:100vh; }
+
+  /* ---------- nav (unchanged) ---------- */
+  nav{
+    position:sticky; top:0; z-index:60;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 24px;
+    background:rgba(14,37,56,1);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(16,38,61,0.08);
+  }
+  .wordmark{ font-family:'Orbitron',sans-serif; font-weight:700; font-size:0.95rem; letter-spacing:0.03em; }
+  .wordmark span{ color:var(--teal); }
+  .nav-links{ display:flex; gap:22px; list-style:none; }
+  .nav-links a{ font-family:'Orbitron',sans-serif; font-size:0.68rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--slate); text-decoration:none; padding-bottom:4px; border-bottom:2px solid transparent; }
+  .nav-links a.active{ color:var(--ink); border-color:var(--teal); }
+
+  .mock-banner{ background:var(--ink); color:var(--bg); text-align:center; font-size:0.74rem; padding:8px; }
+  .mock-banner strong{ color:var(--teal); }
+
+  /* ---------- hero (unchanged) ---------- */
+  .hero{ position:relative; height:46vh; min-height:280px; overflow:hidden; }
+  .hero-slide{ position:absolute; top:0; right:0; bottom:0; left:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; opacity:0; transition:opacity 1.1s ease; }
+  .hero-slide.active{ opacity:1; }
+  .hero-slide.s1{ background:linear-gradient(135deg, #10263D, #1c3a56 60%, #2a5570); }
+  .hero-slide.s2{ background:linear-gradient(135deg, #142c46, #245264 60%, #33A7B7); }
+  .hero-slide.s3{ background:linear-gradient(135deg, #0d2033, #1a3350 60%, #4B5663); }
+  .hero-slide .eyebrow{ font-family:'Orbitron',sans-serif; font-size:0.68rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--teal); margin-bottom:14px; }
+  .hero-slide h1{ font-family:'Orbitron',sans-serif; color:var(--bg); font-size:clamp(1.5rem, 4.5vw, 2.4rem); margin-bottom:10px; }
+  .hero-slide p{ color:var(--mist); max-width:420px; font-size:0.88rem; }
+  .hero-dots{ position:absolute; bottom:16px; left:50%; transform:translateX(-50%); display:flex; gap:8px; z-index:5; }
+  .hero-dot{ width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,0.4); cursor:pointer; transition:background 0.3s ease, transform 0.3s ease; }
+  .hero-dot.active{ background:var(--teal); transform:scale(1.3); }
+
+  /* ---------- CARDS band (dark, single evolving row) ---------- */
+  .cards-band{
+    position:relative;
+    background:
+      radial-gradient(60% 70% at 15% 20%, rgba(255,140,66,0.14), transparent 60%),
+      radial-gradient(50% 60% at 90% 80%, rgba(51,167,183,0.12), transparent 60%),
+      linear-gradient(160deg, #0a1826 0%, #10263D 55%, #0d1e30 100%);
+    padding:34px 24px 42px;
+  }
+  .cards-inner{ max-width:1100px; margin:0 auto; }
+
+  .cards-band{ padding:0 24px 18px; z-index:75; }
+  .cards-inner{ max-width:1200px; margin:0 auto; position:relative; }
+  .mega-nav{ display:flex; align-items:center; justify-content:center; gap:4px; position:relative; z-index:70; }
+  .mega-trigger{ border:0; background:transparent; color:#f5f4f0; padding:18px 13px; font:600 .72rem 'Orbitron',sans-serif; letter-spacing:.035em; cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; }
+  .mega-trigger:hover,.mega-trigger[aria-expanded="true"]{ color:var(--orange); border-bottom-color:var(--orange); }
+  .mega-panel{ display:none; position:absolute; left:0; right:0; top:100%; background:#fff; color:var(--ink); border:1px solid rgba(16,38,61,.12); border-radius:0 0 16px 16px; box-shadow:0 22px 45px rgba(0,0,0,.28); padding:25px 28px 28px; max-height:min(70vh,650px); overflow:auto; }
+  .mega-panel.open{ display:block; }
+  .mega-panel-heading{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; padding-bottom:13px; border-bottom:1px solid rgba(16,38,61,.12); }
+  .mega-panel-heading strong{ font:700 .9rem 'Orbitron',sans-serif; }
+  .mega-panel-actions{ display:flex; align-items:center; gap:10px; }
+  .mega-view-all{ border:1px solid rgba(51,167,183,.45); background:rgba(51,167,183,.1); color:var(--ink); border-radius:999px; padding:7px 13px; font:700 .68rem Manrope,sans-serif; cursor:pointer; }
+  .mega-view-all:hover{ background:var(--teal); }
+  .mega-close{ border:0; background:#edf2f3; color:var(--ink); border-radius:50%; width:30px; height:30px; cursor:pointer; font-size:1.1rem; }
+  .mega-columns{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:24px; }
+  .mega-column{ min-width:0; }
+  .mega-column-title{ display:block; width:100%; text-align:left; border:0; background:none; color:var(--ink); font:700 .78rem 'Orbitron',sans-serif; margin:0 0 10px; cursor:pointer; }
+  .mega-column-title:hover,.mega-link:hover{ color:#d66a27; }
+  .mega-link{ display:block; width:100%; text-align:left; border:0; background:none; color:var(--slate); font:500 .78rem Manrope,sans-serif; padding:5px 0; cursor:pointer; line-height:1.35; }
+  .mega-link.level-2{ padding-left:12px; color:#526273; }
+  .mega-link.level-3{ padding-left:24px; color:#697583; font-size:.73rem; }
+  .mega-link::before{ content:'›'; color:var(--teal); margin-right:7px; }
+  .mega-link.view-all{ color:var(--teal); font-weight:700; margin-top:5px; }
+  .mega-mobile-toggle{ display:none; }
+  .tag-refine{ display:none; padding:15px 0 4px; border-top:1px solid rgba(255,255,255,.14); margin-top:4px; }
+  .tag-refine.visible{ display:block; }
+  .tag-refine-label{ color:var(--mist); font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; margin-bottom:10px; }
+  .filter-tag-bar{ display:flex; flex-wrap:wrap; gap:7px; }
+  .filter-chip{ padding:7px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.06); color:var(--mist); font:600 .7rem Manrope,sans-serif; cursor:pointer; }
+  .filter-chip.active,.filter-chip:hover{ background:var(--orange); border-color:var(--orange); color:#1a0e05; }
+  @media (max-width:900px){ .mega-nav{ flex-wrap:wrap; } .mega-trigger{ padding:15px 9px; font-size:.65rem; } .mega-columns{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+
+  .glass{
+    position:relative;
+    border-radius:16px;
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.16);
+    backdrop-filter:blur(14px) saturate(140%);
+    -webkit-backdrop-filter:blur(14px) saturate(140%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.18), 0 10px 24px -14px rgba(0,0,0,0.5);
+    overflow:hidden;
+    cursor:pointer;
+    padding:20px 16px;
+    display:flex; flex-direction:column; gap:6px; align-items:flex-start;
+    color:var(--bg);
+    transition:transform 0.25s ease, box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+  }
+  .glass::before{
+    content:"";
+    position:absolute; inset:0;
+    background:radial-gradient(200px circle at var(--mx,50%) var(--my,0%), rgba(255,255,255,0.35), transparent 60%);
+    opacity:0; transition:opacity 0.3s ease;
+    pointer-events:none;
+  }
+  .glass:hover::before{ opacity:1; }
+  .glass:hover{
+    transform:translateY(-3px);
+    border-color:rgba(255,140,66,0.55);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.22), 0 0 26px -4px rgba(255,140,66,0.45), 0 14px 30px -14px rgba(0,0,0,0.55);
+  }
+  .glass:active{ transform:translateY(-1px) scale(0.98); transition-duration:0.12s; }
+  .glass.active{
+    border-color:var(--orange);
+    background:rgba(255,140,66,0.16);
+    box-shadow:0 0 0 1.5px var(--orange), 0 0 22px -2px rgba(255,140,66,0.55), inset 0 1px 0 rgba(255,255,255,0.22);
+  }
+
+  .tile-icon{ width:32px; height:32px; border-radius:9px; background:linear-gradient(135deg, rgba(255,140,66,0.4), rgba(51,167,183,0.25)); display:flex; align-items:center; justify-content:center; }
+  .tile-icon svg{ width:17px; height:17px; stroke:var(--bg); }
+  .tile-name{ font-family:'Orbitron',sans-serif; font-size:0.82rem; margin-top:4px; }
+  .tile-sub{ font-size:0.68rem; color:var(--mist); text-transform:uppercase; letter-spacing:0.04em; }
+  .tile-row{ display:flex; align-items:center; width:100%; gap:10px; }
+  .tile-count{ font-size:0.7rem; color:var(--mist); }
+  .tile-chevron{ margin-left:auto; opacity:0.6; color:var(--orange); }
+
+  /* ---------- PRODUCTS (always visible, light) ---------- */
+  .products-section{ max-width:1100px; margin:0 auto; padding:40px 24px 70px; }
+  .products-title{ font-family:'Orbitron',sans-serif; font-size:1.05rem; margin-bottom:4px; }
+  .products-sub{ color:var(--slate); font-size:0.82rem; margin-bottom:22px; }
+
+  .product-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:16px; }
+  .product-card{
+    border-radius:16px;
+    background:rgba(255,255,255,0.55);
+    border:1px solid rgba(16,38,61,0.12);
+    display:flex; flex-direction:column;
+    box-shadow:0 8px 22px -14px rgba(16,38,61,0.25);
+    overflow:hidden;
+  }
+  .product-image{ aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; background:linear-gradient(160deg, rgba(51,167,183,0.2), rgba(16,38,61,0.08)); }
+  .product-image svg{ width:34%; height:34%; stroke:var(--ink); opacity:0.5; }
+  .product-info{ padding:13px 15px 15px; display:flex; flex-direction:column; gap:4px; }
+  .product-name{ font-weight:700; font-size:0.87rem; line-height:1.3; }
+  .product-price-row{ display:flex; align-items:center; justify-content:space-between; margin-top:8px; }
+  .product-price{ font-family:'Orbitron',sans-serif; font-size:0.87rem; }
+  .add-btn{ padding:7px 14px; border-radius:999px; border:none; cursor:pointer; background:var(--ink); color:var(--bg); font-family:'Orbitron',sans-serif; font-size:0.6rem; letter-spacing:0.05em; text-transform:uppercase; transition:background 0.25s ease, transform 0.15s ease; }
+  .add-btn:hover{ background:var(--teal); }
+  .add-btn:active{ transform:scale(0.92); }
+
+  /* ---------- real footer ---------- */
+  footer{ background:var(--ink); color:var(--mist); padding:50px 24px 24px; }
+  .footer-inner{ max-width:1100px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:32px; }
+  .footer-col h3{ font-family:'Orbitron',sans-serif; font-size:0.78rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--bg); margin-bottom:14px; }
+  .footer-col p, .footer-col a{ display:block; font-size:0.84rem; color:var(--mist); text-decoration:none; margin-bottom:8px; line-height:1.6; }
+  .footer-col a:hover{ color:var(--teal); }
+  .footer-brand{ font-family:'Orbitron',sans-serif; font-weight:700; color:var(--bg); font-size:0.95rem; margin-bottom:10px; }
+  .footer-brand span{ color:var(--teal); }
+  .footer-bottom{ max-width:1100px; margin:36px auto 0; padding-top:20px; border-top:1px solid rgba(255,255,255,0.1); text-align:center; font-size:0.72rem; color:var(--slate); }
+  .cart-btn{ position:fixed; right:18px; bottom:18px; z-index:80; display:none; padding:13px 20px; border:none; border-radius:999px; cursor:pointer; background:var(--orange); color:#1a0e05; font-family:'Orbitron',sans-serif; font-size:0.72rem; letter-spacing:0.05em; text-transform:uppercase; box-shadow:0 0 24px -4px rgba(255,140,66,0.6); }
+  .add-btn:disabled{ opacity:0.5; cursor:default; }
+
+  .nav-links a{ padding:8px 4px; }
+  #open-book{ color:var(--ink); border-bottom-color:var(--orange); }
+  .modal{ position:fixed; inset:0; z-index:200; display:none; align-items:center; justify-content:center; background:rgba(10,24,38,0.65); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  .modal.open{ display:flex; }
+  .modal-box{ position:relative; width:min(560px, 100%); height:min(92vh, 860px); background:var(--bg); border-radius:18px; overflow:hidden; box-shadow:0 30px 80px -20px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,140,66,0.35); }
+  .modal-box iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; background:var(--bg); }
+  .modal-load{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:0.85rem; color:var(--slate); }
+  .modal-close{ position:absolute; top:10px; right:10px; z-index:5; width:38px; height:38px; border-radius:50%; border:1px solid rgba(16,38,61,0.2); background:rgba(245,244,240,0.95); color:var(--ink); font-size:1.2rem; cursor:pointer; }
+
+  /* ---------- shopping basket drawer ---------- */
+  .cart-btn{ position:fixed; right:18px; bottom:18px; z-index:80; display:none; padding:13px 20px; border:none; border-radius:999px; cursor:pointer; background:var(--orange); color:#1a0e05; font-family:'Orbitron',sans-serif; font-size:0.72rem; letter-spacing:0.05em; text-transform:uppercase; box-shadow:0 0 24px -4px rgba(255,140,66,0.6); }
+  .add-btn:disabled{ opacity:0.5; cursor:default; }
+  .cart-overlay{ position:fixed; inset:0; z-index:300; background:rgba(7,18,29,.62); opacity:0; visibility:hidden; transition:opacity .25s ease,visibility .25s ease; }
+  .cart-overlay.open{ opacity:1; visibility:visible; }
+  .cart-drawer{ position:absolute; top:0; right:0; width:min(470px,100%); height:100%; background:var(--bg); display:flex; flex-direction:column; transform:translateX(100%); transition:transform .28s ease; box-shadow:-20px 0 60px rgba(0,0,0,.25); }
+  .cart-overlay.open .cart-drawer{ transform:translateX(0); }
+  .cart-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:22px 22px 18px; color:var(--bg); background:var(--ink); }
+  .cart-head h2{ font-family:'Orbitron',sans-serif; font-size:1rem; }
+  .cart-head p{ margin-top:5px; color:var(--mist); font-size:.75rem; }
+  .cart-close{ width:38px; height:38px; border:1px solid rgba(255,255,255,.25); border-radius:50%; background:transparent; color:white; font-size:1.4rem; cursor:pointer; }
+  .cart-lines{ flex:1; overflow:auto; padding:8px 22px; }
+  .cart-empty{ padding:42px 8px; text-align:center; color:var(--slate); line-height:1.7; }
+  .cart-line{ display:grid; grid-template-columns:76px minmax(0,1fr); gap:14px; padding:17px 0; border-bottom:1px solid rgba(16,38,61,.12); }
+  .cart-line-image{ width:76px; height:76px; border-radius:10px; overflow:hidden; background:rgba(51,167,183,.12); display:flex; align-items:center; justify-content:center; color:var(--slate); }
+  .cart-line-image img{ width:100%; height:100%; object-fit:cover; }
+  .cart-line-name{ font-size:.84rem; font-weight:700; line-height:1.35; }
+  .cart-line-variant{ margin-top:3px; color:var(--slate); font-size:.72rem; }
+  .cart-line-price{ margin-top:7px; font-family:'Orbitron',sans-serif; font-size:.78rem; }
+  .cart-line-actions{ display:flex; align-items:center; gap:8px; margin-top:10px; }
+  .qty-control{ display:inline-flex; align-items:center; border:1px solid rgba(16,38,61,.2); border-radius:999px; overflow:hidden; }
+  .qty-control button{ width:29px; height:28px; border:0; background:white; color:var(--ink); cursor:pointer; font-size:1rem; }
+  .qty-control span{ min-width:27px; text-align:center; font-size:.75rem; font-weight:700; }
+  .cart-remove{ border:0; background:none; color:#a33b32; font-size:.72rem; text-decoration:underline; cursor:pointer; }
+  .cart-footer{ padding:18px 22px 22px; background:white; border-top:1px solid rgba(16,38,61,.1); }
+  .cart-subtotal{ display:flex; justify-content:space-between; align-items:center; font-weight:700; }
+  .cart-subtotal strong{ font-family:'Orbitron',sans-serif; font-size:1.05rem; }
+  .cart-note{ margin:8px 0 15px; color:var(--slate); font-size:.7rem; line-height:1.5; }
+  .cart-checkout{ width:100%; padding:15px; border:0; border-radius:999px; background:var(--orange); color:#1a0e05; font-family:'Orbitron',sans-serif; font-size:.72rem; letter-spacing:.05em; cursor:pointer; }
+  .cart-checkout:disabled{ opacity:.45; cursor:not-allowed; }
+  .cart-status{ min-height:18px; margin-top:9px; color:var(--slate); font-size:.72rem; text-align:center; }
+  .cart-busy{ opacity:.6; pointer-events:none; }
+
+  @media (max-width:640px){
+    nav{ padding:12px 14px; }
+    .wordmark{ font-size:0.78rem; }
+    .nav-links{ gap:14px; }
+    .nav-links a{ font-size:0.6rem; }
+    .hero{ height:38vh; }
+    .cards-band{ padding:0 10px 14px; }
+    .mega-nav{ display:flex; justify-content:flex-start; flex-wrap:nowrap; overflow-x:auto; }
+    .mega-trigger{ flex:0 0 auto; padding:14px 10px; font-size:.61rem; }
+    .mega-panel{ position:fixed; left:8px; right:8px; top:112px; max-height:calc(100vh - 130px); border-radius:12px; padding:18px; }
+    .mega-columns{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .mega-mobile-toggle{ display:block; width:100%; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#fff; border-radius:9px; padding:10px; margin-top:9px; font:600 .7rem Manrope,sans-serif; }
+    .products-section{ padding:30px 14px 60px; }
+    .product-grid{ grid-template-columns:repeat(2, 1fr); gap:12px; }
+    .modal-box{ width:100%; height:100%; max-height:none; border-radius:0; }
+    .cart-drawer{ width:100%; }
+  }
+  .logo-link{ display:block; line-height:0; }
+  .logo-img{ height:42px; width:auto; display:block; mix-blend-mode:multiply; }
+  .footer-logo{ display:inline-block; background:#fff; padding:8px 12px; border-radius:10px; line-height:0; }
+  .footer-logo img{ height:44px; width:auto; display:block; }
+  @media (max-width:640px){ .logo-img{ height:34px; } }
+  .products-panel{ background:rgba(255,255,255,0.5); border:1px solid rgba(16,38,61,0.1); border-radius:20px; padding:26px 24px 28px; box-shadow:0 14px 34px -22px rgba(16,38,61,0.35); }
+  .products-more{ display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:22px; }
+  .products-more:empty{ display:none; }
+  .more-btn{ padding:11px 22px; border-radius:999px; border:1px solid var(--ink); background:transparent; color:var(--ink); font-family:'Orbitron',sans-serif; font-size:0.66rem; letter-spacing:0.05em; text-transform:uppercase; cursor:pointer; transition:background 0.25s ease, color 0.25s ease; }
+  .more-btn:hover{ background:var(--ink); color:var(--bg); }
+  .more-btn.primary{ background:var(--orange); border-color:var(--orange); color:#1a0e05; }
+  @media (max-width:640px){ .products-panel{ padding:18px 12px 22px; border-radius:16px; } }
+  /* ---- header: white logo bar, menu blends into the hero ---- */
+  .site-nav{ background:#fff; backdrop-filter:none; -webkit-backdrop-filter:none; padding:10px 24px; border-bottom:1px solid rgba(16,38,61,0.1); }
+  .logo-img{ height:64px; mix-blend-mode:normal; }
+  .site-nav .nav-links a{ color:var(--ink); font-weight:700; font-size:0.74rem; border-bottom:2px solid var(--teal); }
+  .site-nav .nav-links a:hover{ color:var(--teal); }
+  .cards-band{ background:#10263D; padding:2px 24px 10px; }
+  .mega-nav{ background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none; border:0; padding:0; }
+  .mega-trigger{ color:#fff; font-size:0.76rem; letter-spacing:0.05em; }
+  .hero::after{ content:""; position:absolute; bottom:0; left:0; right:0; height:70px; z-index:2; pointer-events:none; background:linear-gradient(rgba(16,38,61,0), #10263D); }
+  @media (max-width:640px){
+    .site-nav{ padding:8px 14px; }
+    .logo-img{ height:46px; }
+    .cards-band{ padding:0 14px 8px; }
+    .mega-trigger{ font-size:0.66rem; padding:14px 10px; }
+    .mega-panel{ top:122px; max-height:calc(100vh - 140px); }
+  }
+  .info-banner{ background:#0d2033; color:var(--bg); border-bottom:1px solid rgba(255,255,255,0.08); }
+  .info-inner{ max-width:1200px; margin:0 auto; padding:9px 24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 24px; font-size:0.74rem; }
+  .info-social, .info-items{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; }
+  .info-social a{ display:inline-flex; align-items:center; gap:7px; color:var(--bg); text-decoration:none; font-weight:700; }
+  .info-social a:hover, .info-items a:hover{ color:var(--orange); }
+  .info-social svg{ width:16px; height:16px; }
+  .info-items span, .info-items a{ color:var(--mist); text-decoration:none; }
+  .info-items b{ color:#fff; font-weight:700; }
+  .soon{ font-style:normal; border:1px solid rgba(255,140,66,0.6); color:var(--orange); border-radius:999px; padding:2px 9px; margin-left:4px; font-family:'Orbitron',sans-serif; font-size:0.58rem; letter-spacing:0.06em; text-transform:uppercase; }
+  @media (max-width:640px){
+    .info-inner{ padding:8px 14px; justify-content:center; text-align:center; font-size:0.7rem; }
+    .info-social, .info-items{ justify-content:center; }
+    .mega-panel{ position:absolute; left:0; right:0; top:100%; max-height:70vh; overflow-y:auto; }
+  }
+</style>
+<link rel="icon" href="/images/Wlogo.jpg">
+<meta property="og:title" content="Wild Coast Gaming">
+<meta property="og:description" content="Tabletop, trading cards and miniatures in Pembrokeshire. Book a table or shop online.">
+<meta property="og:image" content="https://wildcoastgaming.co.uk/images/Wlogo.jpg">
+<meta property="og:type" content="website">
+<script src="/shop-config.js"></script>
+</head>
+<body>
+
+<div class="mock-banner" id="demo-banner" style="display:none">Demo mode — sample products shown until the Shopify connection is switched on.</div>
+
+<nav class="site-nav">
+  <a class="logo-link" href="/"><img class="logo-img" src="/images/Wlogo.jpg" alt="Wild Coast Gaming" onerror="this.replaceWith(document.createTextNode('WILD COAST GAMING'))"></a>
+  <ul class="nav-links">
+    <li><a href="https://wildcoastgaming-store.myshopify.com/account" id="login-link">Login</a></li>
+  </ul>
+</nav>
+
+<div class="info-banner">
+  <div class="info-inner">
+    <div class="info-social">
+      <a href="https://www.facebook.com/share/1DQQ3DRkhT/?mibextid=wwXIfr" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>Facebook</a>
+      <a href="https://www.instagram.com/YOUR_INSTAGRAM_NAME" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>Instagram</a>
+    </div>
+    <div class="info-items">
+      <span><b>Click &amp; Collect</b> in shop</span>
+      <a href="tel:YOUR_PHONE_NUMBER"><b>Call us</b> for more product info</a>
+      <span><b>Games Hall</b> <em class="soon">Coming soon</em></span>
+    </div>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="hero-slide s1 active">
+    <div class="eyebrow">Trading Card Games</div>
+    <h1>Build Your Deck</h1>
+    <p>Magic, Pokémon, Yu-Gi-Oh! and more — singles, sealed product, and everything to sleeve it up.</p>
+  </div>
+  <div class="hero-slide s2">
+    <div class="eyebrow">Warhammer &amp; Tabletop</div>
+    <h1>Command Your Army</h1>
+    <p>Age of Sigmar and Warhammer 40,000 — models, paint, and the tools to finish them.</p>
+  </div>
+  <div class="hero-slide s3">
+    <div class="eyebrow">RPG &amp; Beyond</div>
+    <h1>Start the Campaign</h1>
+    <p>Rulebooks, dice, and everything your party needs for the next session.</p>
+  </div>
+  <div class="hero-dots">
+    <div class="hero-dot active" data-slide="0"></div>
+    <div class="hero-dot" data-slide="1"></div>
+    <div class="hero-dot" data-slide="2"></div>
+  </div>
+</div>
+
+
+
+<div class="cards-band">
+  <div class="cards-inner">
+    <nav class="mega-nav" id="mega-nav" aria-label="Shop categories"></nav>
+    <div class="mega-panel" id="mega-panel" aria-label="Category menu">
+      <div class="mega-panel-heading">
+        <strong id="mega-panel-title">Shop</strong>
+        <div class="mega-panel-actions">
+          <button class="mega-view-all" id="mega-view-all" type="button">Shop all</button>
+          <button class="mega-close" id="mega-close" type="button" aria-label="Close menu">×</button>
+        </div>
+      </div>
+      <div class="mega-columns" id="mega-columns"></div>
+    </div>
+    <button class="mega-mobile-toggle" id="all-products-button" type="button">View all products</button>
+    <div class="tag-refine" id="tag-refine">
+      <div class="tag-refine-label">Refine further using product tags</div>
+      <div class="filter-tag-bar" id="filter-tags" aria-label="Filter by Shopify product tags"></div>
+    </div>
+  </div>
+</div>
+
+<div class="products-section">
+  <div class="products-panel">
+    <div class="products-title" id="products-title">Newest Arrivals</div>
+    <div class="products-sub" id="products-sub">Fresh in at Wild Coast Gaming</div>
+    <div class="product-grid" id="product-grid"></div>
+    <div class="products-more" id="products-more"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-col">
+      <div class="footer-brand"><span class="footer-logo"><img src="/images/Wlogo.jpg" alt="Wild Coast Gaming" onerror="this.parentNode.replaceWith(document.createTextNode('WILD COAST GAMING'))"></span></div>
+      <p>A hobby hub for trading card games, tabletop adventures and miniatures, right on Pembrokeshire's Wild Coast.</p>
+    </div>
+    <div class="footer-col">
+      <h3>About</h3>
+      <a href="#">Our Story</a>
+      <a href="#book" class="open-book-link">Book a Table</a>
+      <a href="#">Events &amp; Game Nights</a>
+      <a href="#">Careers</a>
+    </div>
+    <div class="footer-col">
+      <h3>Contact Us</h3>
+      <a href="mailto:info@wildcoastgaming.co.uk">info@wildcoastgaming.co.uk</a>
+      <a href="#">Facebook</a>
+      <p>Haverfordwest, Pembrokeshire</p>
+    </div>
+    <div class="footer-col">
+      <h3>Policies</h3>
+      <a href="#">Terms &amp; Conditions</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Shipping &amp; Returns</a>
+      <a href="/admin.html">Staff login</a>
+    </div>
+  </div>
+  <div class="footer-bottom">&copy; 2026 Wild Coast Gaming &bull; Pembrokeshire, Wales</div>
+</footer>
+
+<div class="modal" id="book-modal" role="dialog" aria-modal="true" aria-label="Book a table">
+  <div class="modal-box">
+    <button class="modal-close" id="book-close" type="button" aria-label="Close">&times;</button>
+    <div class="modal-load">Loading booking form…</div>
+    <iframe id="book-frame" title="Book a table" loading="lazy"></iframe>
+  </div>
+</div>
+
+
+<div class="cart-overlay" id="cart-overlay" aria-hidden="true">
+  <aside class="cart-drawer" role="dialog" aria-modal="true" aria-label="Your shopping basket">
+    <div class="cart-head">
+      <div><h2>Your Basket <span id="cart-heading-count">(0)</span></h2><p>Ready for your next adventure?</p></div>
+      <button class="cart-close" id="cart-close" type="button" aria-label="Close basket">&times;</button>
+    </div>
+    <div class="cart-lines" id="cart-lines"><div class="cart-empty">Loading your basket…</div></div>
+    <div class="cart-footer">
+      <div class="cart-subtotal"><span>Subtotal</span><strong id="cart-subtotal">£0.00</strong></div>
+      <p class="cart-note">Shipping and applicable taxes are calculated at Shopify checkout.</p>
+      <button class="cart-checkout" id="cart-checkout" type="button" disabled>Proceed to checkout</button>
+      <div class="cart-status" id="cart-status" role="status"></div>
+    </div>
+  </aside>
+</div>
+<button class="cart-btn" id="cart-btn" type="button">View basket</button>
+
+
+<script>
+/* ---------------- hero carousel ---------------- */
+const slides = document.querySelectorAll('.hero-slide');
+const dots = document.querySelectorAll('.hero-dot');
+let slideIndex = 0;
+function showSlide(i){
+  slides.forEach(s => s.classList.remove('active'));
+  dots.forEach(d => d.classList.remove('active'));
+  slides[i].classList.add('active');
+  dots[i].classList.add('active');
+  slideIndex = i;
+}
+dots.forEach(d => d.addEventListener('click', () => showSlide(parseInt(d.dataset.slide, 10))));
+setInterval(() => showSlide((slideIndex + 1) % slides.length), 4500);
+
+/* ---------------- icons ---------------- */
+const ICONS = {
+  brand: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 2 3 7v10l9 5 9-5V7z"/></svg>',
+  folder: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  product: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+  chevron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M9 6l6 6-6 6"/></svg>',
+};
+
+/* ---------------- Shopify connection ---------------- */
+const SHOPIFY_DOMAIN = 'wildcoastgaming-store.myshopify.com';
+const SHOPIFY_TOKEN  = (window.WCG_CONFIG && window.WCG_CONFIG.token) || '';  // set in shop-config.js
+const SHOPIFY_API_VERSION = '2026-04'; // Shopify retires versions yearly, so bump this occasionally
+const LIVE = !!SHOPIFY_TOKEN;
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------------- Shopify Storefront API ---------------- */
+async function shopifyQuery(query, variables = {}){
+  const res = await fetch(`https://${SHOPIFY_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`, {
+    method:'POST',
+    headers:{ 'Content-Type':'application/json', 'X-Shopify-Storefront-Access-Token': SHOPIFY_TOKEN },
+    body: JSON.stringify({ query, variables })
+  });
+  const json = await res.json();
+  if (json.errors) throw new Error(JSON.stringify(json.errors));
+  return json.data;
+}
+
+const PRODUCT_FIELDS = `id title tags availableForSale featuredImage{ url altText } priceRange{ minVariantPrice{ amount } } variants(first:1){ nodes{ id } }`;
+
+const normalise = p => ({
+  id:p.id,
+  name:p.title,
+  tags:(p.tags || []).map(tag => String(tag).trim()).filter(Boolean),
+  available:p.availableForSale,
+  price:parseFloat(p.priceRange.minVariantPrice.amount),
+  image:p.featuredImage ? p.featuredImage.url : null,
+  variantId:p.variants.nodes[0] ? p.variants.nodes[0].id : null
+});
+
+async function getProducts(){
+  if (!LIVE) {
+    return [
+      { id:'demo-1', name:'Sample Warhammer miniature', tags:['40k','space marines'], price:24.99, image:null, variantId:null, available:true },
+      { id:'demo-2', name:'Sample Magic booster pack', tags:['mtg','play booster'], price:5.99, image:null, variantId:null, available:true },
+      { id:'demo-3', name:'Sample paint set', tags:['model accessories','paint and build','paints'], price:19.99, image:null, variantId:null, available:true }
+    ];
+  }
+
+  // Read every product page so tag filters cover the whole Shopify catalogue.
+  const all = [];
+  let after = null;
+  let hasNextPage = true;
+  while (hasNextPage) {
+    const data = await shopifyQuery(
+      `query($after:String){ products(first:100, sortKey:CREATED_AT, reverse:true, after:$after){ nodes{ ${PRODUCT_FIELDS} } pageInfo{ hasNextPage endCursor } } }`,
+      { after }
+    );
+    const connection = data.products;
+    all.push(...connection.nodes.map(normalise));
+    hasNextPage = connection.pageInfo.hasNextPage;
+    after = connection.pageInfo.endCursor;
+  }
+  return all;
+}
+
+/* ---------------- Shopify basket ---------------- */
+let cart = { id:null, checkoutUrl:null, qty:0, lines:[], subtotal:0, currencyCode:'GBP' };
+try {
+  const saved = JSON.parse(localStorage.getItem('wcg-cart') || 'null');
+  if (saved && saved.id) cart = { ...cart, ...saved };
+} catch(e) {}
+
+const CART_FIELDS = `id checkoutUrl totalQuantity
+  cost { subtotalAmount { amount currencyCode } }
+  lines(first:50) { nodes {
+    id quantity
+    merchandise {
+      ... on ProductVariant {
+        id title
+        price { amount currencyCode }
+        product { title featuredImage { url altText } }
+      }
+    }
+  } }`;
+
+function saveCart(){
+  try { localStorage.setItem('wcg-cart', JSON.stringify(cart)); } catch(e) {}
+  updateCartButton();
+}
+function money(amount, currency='GBP'){
+  try { return new Intl.NumberFormat('en-GB', { style:'currency', currency }).format(Number(amount || 0)); }
+  catch(e) { return `£${Number(amount || 0).toFixed(2)}`; }
+}
+function updateCartButton(){
+  const b = document.getElementById('cart-btn');
+  b.style.display = cart.qty > 0 ? 'block' : 'none';
+  b.textContent = `View basket (${cart.qty})`;
+  document.getElementById('cart-heading-count').textContent = `(${cart.qty})`;
+}
+function cartError(message){
+  const status = document.getElementById('cart-status');
+  if (status) status.textContent = message || 'Something went wrong. Please try again.';
+}
+function openCart(){
+  document.getElementById('cart-overlay').classList.add('open');
+  document.getElementById('cart-overlay').setAttribute('aria-hidden','false');
+  document.body.style.overflow = 'hidden';
+  renderCart();
+}
+function closeCart(){
+  document.getElementById('cart-overlay').classList.remove('open');
+  document.getElementById('cart-overlay').setAttribute('aria-hidden','true');
+  document.body.style.overflow = '';
+}
+function renderCart(){
+  const linesEl = document.getElementById('cart-lines');
+  const subtotalEl = document.getElementById('cart-subtotal');
+  const checkout = document.getElementById('cart-checkout');
+  document.getElementById('cart-heading-count').textContent = `(${cart.qty})`;
+  subtotalEl.textContent = money(cart.subtotal, cart.currencyCode);
+  checkout.disabled = !cart.checkoutUrl || !cart.qty;
+  if (!cart.lines || !cart.lines.length){
+    linesEl.innerHTML = '<div class="cart-empty">Your basket is empty.<br>Find something for your next game!</div>';
+    return;
+  }
+  linesEl.innerHTML = cart.lines.map(line => {
+    const variant = line.merchandise || {};
+    const product = variant.product || {};
+    const name = product.title || 'Product';
+    const variantName = variant.title && variant.title !== 'Default Title' ? variant.title : '';
+    const image = product.featuredImage && product.featuredImage.url;
+    const unitPrice = variant.price ? variant.price.amount : 0;
+    return `<div class="cart-line" data-line-id="${esc(line.id)}">
+      <div class="cart-line-image">${image ? `<img src="${esc(image)}" alt="${esc(product.featuredImage.altText || name)}">` : ICONS.product}</div>
+      <div>
+        <div class="cart-line-name">${esc(name)}</div>
+        ${variantName ? `<div class="cart-line-variant">${esc(variantName)}</div>` : ''}
+        <div class="cart-line-price">${money(unitPrice, variant.price && variant.price.currencyCode)}</div>
+        <div class="cart-line-actions">
+          <div class="qty-control">
+            <button type="button" data-action="decrease" aria-label="Decrease quantity">−</button>
+            <span>${line.quantity}</span>
+            <button type="button" data-action="increase" aria-label="Increase quantity">+</button>
+          </div>
+          <button type="button" class="cart-remove" data-action="remove">Remove</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+async function refreshCart(){
+  if (!LIVE || !cart.id) return;
+  const data = await shopifyQuery(`query($id:ID!){ cart(id:$id){ ${CART_FIELDS} } }`, { id:cart.id });
+  if (!data.cart){
+    cart = { id:null, checkoutUrl:null, qty:0, lines:[], subtotal:0, currencyCode:'GBP' };
+  } else {
+    const c = data.cart;
+    cart = {
+      id:c.id, checkoutUrl:c.checkoutUrl, qty:c.totalQuantity,
+      lines:c.lines.nodes, subtotal:Number(c.cost.subtotalAmount.amount),
+      currencyCode:c.cost.subtotalAmount.currencyCode
+    };
+  }
+  saveCart();
+  renderCart();
+}
+async function applyCartMutation(field, query, variables){
+  const result = (await shopifyQuery(query, variables))[field];
+  if (result.userErrors && result.userErrors.length) throw new Error(result.userErrors.map(e => e.message).join(', '));
+  if (!result.cart) throw new Error('Shopify could not update the basket.');
+  const c = result.cart;
+  cart = {
+    id:c.id, checkoutUrl:c.checkoutUrl, qty:c.totalQuantity,
+    lines:c.lines.nodes, subtotal:Number(c.cost.subtotalAmount.amount),
+    currencyCode:c.cost.subtotalAmount.currencyCode
+  };
+  saveCart();
+  renderCart();
+}
+async function changeCartLine(lineId, quantity){
+  const overlay = document.getElementById('cart-overlay');
+  overlay.classList.add('cart-busy');
+  cartError('Updating basket…');
+  try {
+    await applyCartMutation('cartLinesUpdate',
+      `mutation($cartId:ID!,$lines:[CartLineUpdateInput!]!){ cartLinesUpdate(cartId:$cartId, lines:$lines){ cart { ${CART_FIELDS} } userErrors { message } } }`,
+      { cartId:cart.id, lines:[{ id:lineId, quantity }] });
+    cartError('');
+  } catch(e) { cartError(e.message || 'Could not update the basket.'); }
+  finally { overlay.classList.remove('cart-busy'); }
+}
+async function removeCartLine(lineId){
+  const overlay = document.getElementById('cart-overlay');
+  overlay.classList.add('cart-busy');
+  cartError('Removing item…');
+  try {
+    await applyCartMutation('cartLinesRemove',
+      `mutation($cartId:ID!,$lineIds:[ID!]!){ cartLinesRemove(cartId:$cartId, lineIds:$lineIds){ cart { ${CART_FIELDS} } userErrors { message } } }`,
+      { cartId:cart.id, lineIds:[lineId] });
+    cartError('');
+  } catch(e) { cartError(e.message || 'Could not remove that item.'); }
+  finally { overlay.classList.remove('cart-busy'); }
+}
+async function addToCart(variantId, btn){
+  if (!LIVE || !variantId) return;
+  btn.disabled = true;
+  const originalText = btn.textContent;
+  btn.textContent = 'Adding…';
+  try {
+    const lines = [{ merchandiseId:variantId, quantity:1 }];
+    const mutation = cart.id
+      ? `mutation($id:ID!,$lines:[CartLineInput!]!){ cartLinesAdd(cartId:$id, lines:$lines){ cart { ${CART_FIELDS} } userErrors { message } } }`
+      : `mutation($lines:[CartLineInput!]!){ cartCreate(input:{lines:$lines}){ cart { ${CART_FIELDS} } userErrors { message } } }`;
+    const field = cart.id ? 'cartLinesAdd' : 'cartCreate';
+    const variables = cart.id ? { id:cart.id, lines } : { lines };
+    await applyCartMutation(field, mutation, variables);
+    btn.textContent = 'Added ✓';
+    openCart();
+  } catch(e) {
+    btn.textContent = 'Try again';
+    console.error('Wild Coast Gaming basket error:', e);
+    alert(e.message || 'We could not add that item. Please try again.');
+  } finally {
+    setTimeout(() => { btn.textContent = originalText; btn.disabled = false; }, 1200);
+  }
+}
+
+
+/* ---------------- mega menu + Shopify tag filtering ---------------- */
+let activeMenuNode = null;
+let activeTag = '';
+let allProducts = [];
+let activeMenuLabel = 'All Products';
+
+const SHOP_MENU = [
+  { label:'Magic: The Gathering', aliases:['mtg','magic the gathering','magic'], children:[
+    { label:'Commander Decks', aliases:['commander deck','commander decks','commander'] },
+    { label:'Booster Packs', aliases:['booster packs','booster pack','boosters'], children:[
+      { label:'Play Boosters', aliases:['play booster','play boosters'] },
+      { label:'Commander Boosters', aliases:['commander booster','commander boosters'] }
+    ]},
+    { label:'Booster Boxes', aliases:['booster box','booster boxes'], children:[
+      { label:'Play Booster Boxes', aliases:['play booster box','play booster boxes'] },
+      { label:'Commander Booster Boxes', aliases:['commander booster box','commander booster boxes'] }
+    ]},
+    { label:'Accessories', aliases:['mtg accessories','magic accessories'], children:[
+      { label:'Sleeves', aliases:['sleeves','card sleeves','mtg sleeves'] },
+      { label:'Playmats', aliases:['playmat','playmats','play mat','play mats'] },
+      { label:'Deck Boxes', aliases:['deck box','deck boxes','deckbox','deckboxes'] }
+    ]}
+  ]},
+  { label:'Pokémon', aliases:['pokemon','pokémon','pokemon tcg','pokemon cards'] },
+  { label:'Paints & Hobby', aliases:['model accessories','paint and build','hobby','hobbies'], children:[
+    { label:'Brushes', aliases:['brush','brushes','paint brush','paint brushes'], children:[
+      { label:'Warhammer Pro', aliases:['warhammer pro','citadel brush','citadel brushes','warhammer brushes'] }
+    ]},
+    { label:'Paints', aliases:['paint','paints','painting'], children:[
+      { label:'Warhammer Colour', aliases:['warhammer colour','warhammer color','citadel','citadel paint','citadel paints'] },
+      { label:'AK Interactive', aliases:['ak interactive','ak paints','ak'] },
+      { label:'Army Painter', aliases:['army painter','the army painter'] }
+    ]}
+  ]},
+  { label:'Games Workshop', aliases:['games workshop','gw'], children:[
+    { label:'Warhammer 40,000', aliases:['40k','40,000','warhammer 40k','warhammer 40,000'], children:[
+      { label:'Space Marines', aliases:['space marines','space marine'], children:[
+        { label:'Space Marines', aliases:['space marines','space marine'] },
+        { label:'Black Templars', aliases:['black templars'] },
+        { label:'Blood Angels', aliases:['blood angels'] },
+        { label:'Dark Angels', aliases:['dark angels'] },
+        { label:'Deathwatch', aliases:['deathwatch'] },
+        { label:'Grey Knights', aliases:['grey knights'] },
+        { label:'Space Wolves', aliases:['space wolves'] }
+      ]},
+      { label:'Imperium', aliases:['imperium','imperial'], children:[
+        { label:'Adepta Sororitas', aliases:['adepta sororitas','sisters of battle'] },
+        { label:'Adeptus Custodes', aliases:['adeptus custodes','custodes'] },
+        { label:'Adeptus Mechanicus', aliases:['adeptus mechanicus','mechanicus','skitarii'] },
+        { label:'Astra Militarum', aliases:['astra militarum','imperial guard'] }
+      ]},
+      { label:'Chaos', aliases:['chaos','forces of chaos'], children:[
+        { label:'Chaos Space Marines', aliases:['chaos space marines','chaos space marine'] },
+        { label:'Death Guard', aliases:['death guard'] },
+        { label:'Thousand Sons', aliases:['thousand sons'] },
+        { label:'World Eaters', aliases:['world eaters'] },
+        { label:'Chaos Daemons', aliases:['chaos daemons','chaos demons','daemons','demons'] },
+        { label:'Emperor’s Children', aliases:['emperor’s children',"emperor's children","emperors children"] },
+        { label:'Chaos Knights', aliases:['chaos knights'] }
+      ]},
+      { label:'Xenos', aliases:['xenos','alien'], children:[
+        { label:'Aeldari', aliases:['aeldari','eldar'] },
+        { label:'Drukhari', aliases:['drukhari','dark eldar'] },
+        { label:'Genestealer Cults', aliases:['genestealer cults','genestealer'] },
+        { label:'Leagues of Votann', aliases:['leagues of votann','votann'] },
+        { label:'Necrons', aliases:['necrons','necron'] },
+        { label:'Orks', aliases:['orks','ork'] },
+        { label:'T’au Empire', aliases:['t’au empire',"tau empire",'tau','t au'] },
+        { label:'Tyranids', aliases:['tyranids','tyranid'] }
+      ]}
+    ]},
+    { label:'Age of Sigmar', aliases:['age of sigmar','aos'], children:[
+      { label:'Armies of Order', aliases:['order','armies of order'], children:[
+        { label:'Cities of Sigmar', aliases:['cities of sigmar'] },
+        { label:'Daughters of Khaine', aliases:['daughters of khaine'] },
+        { label:'Fyreslayers', aliases:['fyreslayers'] },
+        { label:'Idoneth Deepkin', aliases:['idoneth deepkin'] },
+        { label:'Kharadron Overlords', aliases:['kharadron overlords','kharadron'] },
+        { label:'Khazalite Holds', aliases:['khazalite holds','khazalite'] },
+        { label:'Lumineth Realm-lords', aliases:['lumineth realm-lords','lumineth realm lords','lumineth'] },
+        { label:'Seraphon', aliases:['seraphon'] },
+        { label:'Stormcast Eternals', aliases:['stormcast eternals','stormcast'] },
+        { label:'Sylvaneth', aliases:['sylvaneth'] }
+      ]},
+      { label:'Armies of Chaos', aliases:['chaos','armies of chaos'], children:[
+        { label:'Blades of Khorne', aliases:['blades of khorne'] },
+        { label:'Disciples of Tzeentch', aliases:['disciples of tzeentch'] },
+        { label:'Hedonites of Slaanesh', aliases:['hedonites of slaanesh'] },
+        { label:'Helsmiths of Hashut', aliases:['helsmiths of hashut','hashut'] },
+        { label:'Maggotkin of Nurgle', aliases:['maggotkin of nurgle','maggotkin'] },
+        { label:'Skaven', aliases:['skaven'] },
+        { label:'Slaves to Darkness', aliases:['slaves to darkness'] }
+      ]},
+      { label:'Armies of Destruction', aliases:['destruction','armies of destruction'], children:[
+        { label:'Gloomspite Gitz', aliases:['gloomspite gitz','gloomspite'] },
+        { label:'Ironjawz', aliases:['ironjawz'] },
+        { label:'Kruleboyz', aliases:['kruleboyz'] },
+        { label:'Ogor Mawtribes', aliases:['ogor mawtribes','ogors'] },
+        { label:'Sons of Behemat', aliases:['sons of behemat','behemat'] }
+      ]},
+      { label:'Armies of Death', aliases:['death','armies of death'], children:[
+        { label:'Flesh-eater Courts', aliases:['flesh-eater courts','flesh eater courts'] },
+        { label:'Nighthaunt', aliases:['nighthaunt'] },
+        { label:'Ossiarch Bonereapers', aliases:['ossiarch bonereapers','ossiarch'] },
+        { label:'Soulblight Gravelords', aliases:['soulblight gravelords','soulblight'] }
+      ]}
+    ]}
+  ]},
+  { label:'Yu-Gi-Oh!', aliases:['yu-gi-oh','yugioh','yu gi oh'] },
+  { label:'Other TCGs', aliases:['other tcg','other tcgs','trading card games','flesh and blood','fab','disney lorcana','lorcana','star wars unlimited','digimon','one piece','union arena'] },
+  { label:'Accessories', aliases:['gaming accessories','gaming acessories','table top','tabletop','dice','rpg accessories','card sleeves','sleeves','playmats','deck boxes','model accessories'] },
+  { label:'Sales', aliases:['sale','sales','clearance','discount','reduced'] }
+];
+
+function normaliseTag(value){
+  return String(value || '').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+}
+function nodeAliases(node){
+  const own = node.aliases || [node.label];
+  const nested = (node.children || []).flatMap(child => nodeAliases(child));
+  return [...new Set([...own,...nested].map(normaliseTag).filter(Boolean))];
+}
+function productMatchesNode(product,node){
+  const aliases = nodeAliases(node);
+  return (product.tags || []).some(tag => {
+    const clean = normaliseTag(tag);
+    return aliases.some(alias => clean === alias || clean.includes(alias) || alias.includes(clean));
+  });
+}
+function productsForNode(node){
+  return node ? allProducts.filter(product => productMatchesNode(product,node)) : allProducts;
+}
+function findMenuNode(path){
+  let level = SHOP_MENU, found = null;
+  for (const label of path) {
+    found = level.find(item => item.label === label);
+    if (!found) return null;
+    level = found.children || [];
+  }
+  return found;
+}
+function selectMenuNode(path){
+  activeMenuNode = findMenuNode(path);
+  activeTag = '';
+  activeMenuLabel = path[path.length - 1] || 'All Products';
+  closeMegaMenu();
+  renderTagFilters();
+  renderProducts();
+  document.querySelector('.products-section').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderTagFilters(){
+  const wrapper = document.getElementById('tag-refine');
+  const bar = document.getElementById('filter-tags');
+  const scoped = productsForNode(activeMenuNode);
+  const tags = [...new Set(scoped.flatMap(product => product.tags || []))]
+    .sort((a,b) => a.localeCompare(b,'en',{sensitivity:'base'}));
+  bar.innerHTML = '';
+  wrapper.classList.toggle('visible', !!activeMenuNode && tags.length > 0);
+  if (!activeMenuNode || !tags.length) return;
+  const all = document.createElement('button');
+  all.type='button'; all.className='filter-chip'+(!activeTag?' active':''); all.textContent='All tags';
+  all.addEventListener('click',()=>{activeTag='';renderTagFilters();renderProducts();});
+  bar.appendChild(all);
+  tags.forEach(tag=>{
+    const button=document.createElement('button');
+    button.type='button'; button.className='filter-chip'+(activeTag.toLocaleLowerCase()===tag.toLocaleLowerCase()?' active':'');
+    button.textContent=tag;
+    button.addEventListener('click',()=>{activeTag=tag;renderTagFilters();renderProducts();});
+    bar.appendChild(button);
+  });
+}
+function closeMegaMenu(){
+  document.getElementById('mega-panel').classList.remove('open');
+  document.querySelectorAll('.mega-trigger').forEach(button=>button.setAttribute('aria-expanded','false'));
+}
+function renderMegaMenu(){
+  const nav=document.getElementById('mega-nav');
+  nav.innerHTML='';
+  SHOP_MENU.forEach((category,index)=>{
+    const button=document.createElement('button');
+    button.type='button'; button.className='mega-trigger'; button.textContent=category.label;
+    button.setAttribute('aria-expanded','false');
+    button.addEventListener('click',()=>{
+      const panel=document.getElementById('mega-panel');
+      const wasOpen=panel.classList.contains('open') && button.getAttribute('aria-expanded')==='true';
+      closeMegaMenu();
+      if(wasOpen) return;
+      button.setAttribute('aria-expanded','true');
+      activeTopCategory=category;
+      document.getElementById('mega-panel-title').textContent=category.label;
+      document.getElementById('mega-view-all').textContent='Shop all '+category.label;
+      renderMegaColumns(category);
+      panel.classList.add('open');
+    });
+    nav.appendChild(button);
+  });
+}
+function renderMegaColumns(category){
+  const columns=document.getElementById('mega-columns');
+  columns.innerHTML='';
+  const groups=category.children || [category];
+  groups.forEach(node=>{
+    const column=document.createElement('div'); column.className='mega-column';
+    const title=document.createElement('button'); title.type='button'; title.className='mega-column-title';
+    title.textContent=node.label; title.addEventListener('click',()=>selectMenuNode([category.label,node.label]));
+    column.appendChild(title);
+    (node.children || []).forEach(child=>{
+      const childButton=document.createElement('button'); childButton.type='button'; childButton.className='mega-link level-2';
+      childButton.textContent=child.label; childButton.addEventListener('click',()=>selectMenuNode([category.label,node.label,child.label]));
+      column.appendChild(childButton);
+      (child.children || []).forEach(grandchild=>{
+        const leaf=document.createElement('button'); leaf.type='button'; leaf.className='mega-link level-3';
+        leaf.textContent=grandchild.label; leaf.addEventListener('click',()=>selectMenuNode([category.label,node.label,child.label,grandchild.label]));
+        column.appendChild(leaf);
+      });
+    });
+    if(node.children && node.children.length){
+      const viewAll=document.createElement('button'); viewAll.type='button'; viewAll.className='mega-link view-all';
+      viewAll.textContent='View all '+node.label; viewAll.addEventListener('click',()=>selectMenuNode([category.label,node.label]));
+      column.appendChild(viewAll);
+    }
+    columns.appendChild(column);
+  });
+  if(!category.children){
+    const button=document.createElement('button'); button.type='button'; button.className='mega-link view-all';
+    button.textContent='Shop all '+category.label; button.addEventListener('click',()=>selectMenuNode([category.label]));
+    columns.appendChild(button);
+  }
+}
+document.getElementById('mega-close').addEventListener('click',closeMegaMenu);
+document.getElementById('mega-view-all').addEventListener('click',()=>{
+  if(activeTopCategory) selectMenuNode([activeTopCategory.label]);
+});
+document.getElementById('all-products-button').addEventListener('click',()=>{
+  activeMenuNode=null;activeTag='';activeMenuLabel='All Products';browseAll=true;renderTagFilters();renderProducts();closeMegaMenu();
+});
+document.addEventListener('click',event=>{
+  if(!event.target.closest('#mega-nav')&&!event.target.closest('#mega-panel')) closeMegaMenu();
+});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMegaMenu();});
+
+function showDebug(n){
+  if (!/[?&]debug/.test(location.search)) return;
+  const d = window.__wcgDebug || {};
+  const el = document.getElementById('products-sub');
+  el.textContent += ` [debug: token ${LIVE ? 'set' : 'MISSING'}${d.error ? ', error: ' + d.error : ''}, ${n} products]`;
+}
+
+let browseAll = false, visibleLimit = 24;
+const HOME_COUNT = 8, PAGE_SIZE = 24;
+
+function renderProducts(){
+  const categoryProducts = productsForNode(activeMenuNode);
+  const filtered = activeTag
+    ? categoryProducts.filter(p => (p.tags || []).some(tag => tag.toLocaleLowerCase() === activeTag.toLocaleLowerCase()))
+    : categoryProducts;
+
+  // reset paging whenever the selection changes
+  const key = (activeMenuNode ? activeMenuLabel : '') + '|' + activeTag;
+  if (key !== renderProducts._key) { renderProducts._key = key; visibleLimit = PAGE_SIZE; }
+
+  const isHome = !activeMenuNode && !activeTag && !browseAll;
+  const list = isHome ? filtered.slice(0, HOME_COUNT) : filtered.slice(0, visibleLimit);
+  const heading = isHome ? 'Newest Arrivals' : (activeTag || activeMenuLabel);
+
+  document.getElementById('products-title').textContent = heading;
+  document.getElementById('products-sub').textContent = isHome
+    ? 'Fresh in at Wild Coast Gaming'
+    : activeTag
+      ? `Showing products tagged “${activeTag}” · ${filtered.length} items`
+      : activeMenuNode
+        ? `Showing ${activeMenuLabel.toLowerCase()} · ${filtered.length} items`
+        : `The full Wild Coast Gaming catalogue · ${filtered.length} items`;
+
+  const grid = document.getElementById('product-grid');
+  const more = document.getElementById('products-more');
+  grid.innerHTML = '';
+  more.innerHTML = '';
+  if (!list.length) {
+    grid.innerHTML = '<div class="products-sub">Nothing here yet — check back soon.</div>';
+    return;
+  }
+
+  list.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.innerHTML = `
+      <div class="product-image">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" style="width:100%;height:100%;object-fit:cover">` : ICONS.product}</div>
+      <div class="product-info">
+        <div class="product-name">${esc(p.name)}</div>
+        <div class="product-price-row">
+          <span class="product-price">£${Number(p.price || 0).toFixed(2)}</span>
+          <button class="add-btn">${!LIVE ? 'Demo' : p.available ? 'Add' : 'Sold out'}</button>
+        </div>
+      </div>`;
+    const btn = card.querySelector('.add-btn');
+    if (!LIVE || !p.available) btn.disabled = true;
+    else btn.addEventListener('click', () => addToCart(p.variantId, btn));
+    grid.appendChild(card);
+  });
+
+  function addButton(label, cls, onClick){
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'more-btn ' + cls; b.textContent = label;
+    b.addEventListener('click', onClick);
+    more.appendChild(b);
+  }
+  if (isHome && filtered.length > HOME_COUNT) {
+    addButton(`Browse all ${filtered.length} products`, 'primary', () => { browseAll = true; visibleLimit = PAGE_SIZE; renderProducts(); });
+  } else if (!isHome && filtered.length > list.length) {
+    addButton(`Show more (${filtered.length - list.length} left)`, 'primary', () => { visibleLimit += PAGE_SIZE; renderProducts(); });
+  }
+  if (browseAll && !activeMenuNode && !activeTag) {
+    addButton('Back to newest', '', () => { browseAll = false; renderProducts(); });
+  }
+  showDebug(list.length);
+}
+
+async function loadCatalogue(){
+  const grid = document.getElementById('product-grid');
+  grid.innerHTML = '<div class="products-sub">Loading products…</div>';
+  try {
+    allProducts = await getProducts();
+    renderTagFilters();
+    renderProducts();
+  } catch (e) {
+    window.__wcgDebug = { error:String(e.message || e).slice(0,300) };
+    grid.innerHTML = '<div class="products-sub">Couldn’t load products right now — please try again.</div>';
+    showDebug(0);
+  }
+}
+
+/* ---------------- pointer glow only (no tilt) ---------------- */
+function attachGlow(el){
+  el.addEventListener('pointermove', (e) => {
+    const rect = el.getBoundingClientRect();
+    const mx = ((e.clientX - rect.left) / rect.width) * 100;
+    const my = ((e.clientY - rect.top) / rect.height) * 100;
+    el.style.setProperty('--mx', mx + '%');
+    el.style.setProperty('--my', my + '%');
+  });
+}
+
+document.getElementById('cart-btn').addEventListener('click', openCart);
+document.getElementById('cart-close').addEventListener('click', closeCart);
+document.getElementById('cart-overlay').addEventListener('click', e => {
+  if (e.target.id === 'cart-overlay') closeCart();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('cart-overlay').classList.contains('open')) closeCart();
+});
+document.getElementById('cart-lines').addEventListener('click', e => {
+  const button = e.target.closest('button[data-action]');
+  if (!button) return;
+  const row = button.closest('.cart-line');
+  const line = cart.lines.find(item => item.id === row.dataset.lineId);
+  if (!line) return;
+  if (button.dataset.action === 'remove') removeCartLine(line.id);
+  if (button.dataset.action === 'increase') changeCartLine(line.id, line.quantity + 1);
+  if (button.dataset.action === 'decrease') changeCartLine(line.id, line.quantity - 1);
+});
+document.getElementById('cart-checkout').addEventListener('click', () => {
+  if (cart.checkoutUrl) window.location.href = cart.checkoutUrl;
+});
+if (!LIVE) document.getElementById('demo-banner').style.display = 'block';
+updateCartButton();
+renderMegaMenu();
+if (LIVE && cart.id) refreshCart().catch(e => {
+  console.warn('Could not refresh saved Shopify basket:', e);
+});
+loadCatalogue();
+
+/* ---------------- booking popup ---------------- */
+(function(){
+  const modal = document.getElementById('book-modal');
+  const frame = document.getElementById('book-frame');
+  let pushed = false;
+  function show(){
+    if (!frame.getAttribute('src')) frame.setAttribute('src', '/book.html?embed=1');
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function hide(){
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function open(){ pushed = true; location.hash = 'book'; }
+  function close(){
+    if (pushed && location.hash === '#book') { history.back(); }
+    else { hide(); if (location.hash === '#book') history.replaceState(null, '', location.pathname + location.search); }
+    pushed = false;
+  }
+  document.querySelectorAll('#open-book, .open-book-link').forEach(a => a.addEventListener('click', e => { e.preventDefault(); open(); }));
+  document.getElementById('book-close').addEventListener('click', close);
+  modal.addEventListener('click', e => { if (e.target === modal) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) close(); });
+  window.addEventListener('hashchange', () => { location.hash === '#book' ? show() : hide(); });
+  if (location.hash === '#book') show();
+})();
+</script>
+</body>
+</html>
