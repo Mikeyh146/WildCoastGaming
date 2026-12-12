@@ -233,6 +233,13 @@
   .footer-logo{ display:inline-block; background:#fff; padding:8px 12px; border-radius:10px; line-height:0; }
   .footer-logo img{ height:44px; width:auto; display:block; }
   @media (max-width:640px){ .logo-img{ height:34px; } }
+  .products-panel{ background:rgba(255,255,255,0.5); border:1px solid rgba(16,38,61,0.1); border-radius:20px; padding:26px 24px 28px; box-shadow:0 14px 34px -22px rgba(16,38,61,0.35); }
+  .products-more{ display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:22px; }
+  .products-more:empty{ display:none; }
+  .more-btn{ padding:11px 22px; border-radius:999px; border:1px solid var(--ink); background:transparent; color:var(--ink); font-family:'Orbitron',sans-serif; font-size:0.66rem; letter-spacing:0.05em; text-transform:uppercase; cursor:pointer; transition:background 0.25s ease, color 0.25s ease; }
+  .more-btn:hover{ background:var(--ink); color:var(--bg); }
+  .more-btn.primary{ background:var(--orange); border-color:var(--orange); color:#1a0e05; }
+  @media (max-width:640px){ .products-panel{ padding:18px 12px 22px; border-radius:16px; } }
 </style>
 <link rel="icon" href="/images/Wlogo.jpg">
 <meta property="og:title" content="Wild Coast Gaming">
@@ -299,9 +306,12 @@
 
 
 <div class="products-section">
-  <div class="products-title" id="products-title">Newest Arrivals</div>
-  <div class="products-sub" id="products-sub">Fresh in at Wild Coast Gaming</div>
-  <div class="product-grid" id="product-grid"></div>
+  <div class="products-panel">
+    <div class="products-title" id="products-title">Newest Arrivals</div>
+    <div class="products-sub" id="products-sub">Fresh in at Wild Coast Gaming</div>
+    <div class="product-grid" id="product-grid"></div>
+    <div class="products-more" id="products-more"></div>
+  </div>
 </div>
 
 <footer>
@@ -839,7 +849,7 @@ document.getElementById('mega-view-all').addEventListener('click',()=>{
   if(activeTopCategory) selectMenuNode([activeTopCategory.label]);
 });
 document.getElementById('all-products-button').addEventListener('click',()=>{
-  activeMenuNode=null;activeTag='';activeMenuLabel='All Products';renderTagFilters();renderProducts();closeMegaMenu();
+  activeMenuNode=null;activeTag='';activeMenuLabel='All Products';browseAll=true;renderTagFilters();renderProducts();closeMegaMenu();
 });
 document.addEventListener('click',event=>{
   if(!event.target.closest('#mega-nav')&&!event.target.closest('#mega-panel')) closeMegaMenu();
@@ -853,28 +863,42 @@ function showDebug(n){
   el.textContent += ` [debug: token ${LIVE ? 'set' : 'MISSING'}${d.error ? ', error: ' + d.error : ''}, ${n} products]`;
 }
 
+let browseAll = false, visibleLimit = 24;
+const HOME_COUNT = 8, PAGE_SIZE = 24;
+
 function renderProducts(){
   const categoryProducts = productsForNode(activeMenuNode);
-  const visibleProducts = activeTag
+  const filtered = activeTag
     ? categoryProducts.filter(p => (p.tags || []).some(tag => tag.toLocaleLowerCase() === activeTag.toLocaleLowerCase()))
     : categoryProducts;
-  const heading = activeTag || activeMenuLabel;
+
+  // reset paging whenever the selection changes
+  const key = (activeMenuNode ? activeMenuLabel : '') + '|' + activeTag;
+  if (key !== renderProducts._key) { renderProducts._key = key; visibleLimit = PAGE_SIZE; }
+
+  const isHome = !activeMenuNode && !activeTag && !browseAll;
+  const list = isHome ? filtered.slice(0, HOME_COUNT) : filtered.slice(0, visibleLimit);
+  const heading = isHome ? 'Newest Arrivals' : (activeTag || activeMenuLabel);
 
   document.getElementById('products-title').textContent = heading;
-  document.getElementById('products-sub').textContent = activeTag
-    ? `Showing products tagged “${activeTag}” · ${visibleProducts.length} items`
-    : activeMenuNode
-      ? `Showing ${activeMenuLabel.toLowerCase()} · ${visibleProducts.length} items`
-      : `Browse the full Wild Coast Gaming catalogue · ${visibleProducts.length} items`;
+  document.getElementById('products-sub').textContent = isHome
+    ? 'Fresh in at Wild Coast Gaming'
+    : activeTag
+      ? `Showing products tagged “${activeTag}” · ${filtered.length} items`
+      : activeMenuNode
+        ? `Showing ${activeMenuLabel.toLowerCase()} · ${filtered.length} items`
+        : `The full Wild Coast Gaming catalogue · ${filtered.length} items`;
 
   const grid = document.getElementById('product-grid');
+  const more = document.getElementById('products-more');
   grid.innerHTML = '';
-  if (!visibleProducts.length) {
-    grid.innerHTML = '<div class="products-sub">No products have this tag yet.</div>';
+  more.innerHTML = '';
+  if (!list.length) {
+    grid.innerHTML = '<div class="products-sub">Nothing here yet — check back soon.</div>';
     return;
   }
 
-  visibleProducts.forEach(p => {
+  list.forEach(p => {
     const card = document.createElement('div');
     card.className = 'product-card';
     card.innerHTML = `
@@ -891,7 +915,22 @@ function renderProducts(){
     else btn.addEventListener('click', () => addToCart(p.variantId, btn));
     grid.appendChild(card);
   });
-  showDebug(visibleProducts.length);
+
+  function addButton(label, cls, onClick){
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'more-btn ' + cls; b.textContent = label;
+    b.addEventListener('click', onClick);
+    more.appendChild(b);
+  }
+  if (isHome && filtered.length > HOME_COUNT) {
+    addButton(`Browse all ${filtered.length} products`, 'primary', () => { browseAll = true; visibleLimit = PAGE_SIZE; renderProducts(); });
+  } else if (!isHome && filtered.length > list.length) {
+    addButton(`Show more (${filtered.length - list.length} left)`, 'primary', () => { visibleLimit += PAGE_SIZE; renderProducts(); });
+  }
+  if (browseAll && !activeMenuNode && !activeTag) {
+    addButton('Back to newest', '', () => { browseAll = false; renderProducts(); });
+  }
+  showDebug(list.length);
 }
 
 async function loadCatalogue(){
