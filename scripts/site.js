@@ -65,13 +65,20 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
     + menu('About', [['Our story', '/ourstory.html'], ['Visit us', '/visit.html']]);
   if (login) list.appendChild(login);
   document.head.insertAdjacentHTML('beforeend', `<style>
-    .site-nav .nav-links{align-items:center}
+    .site-nav .nav-links{align-items:center} .site-nav .nav-links li{position:relative}
     .site-nav summary{cursor:pointer;list-style:none;font:700 .74rem 'Orbitron',sans-serif;text-transform:uppercase;padding:8px 2px}
     .site-nav summary::-webkit-details-marker{display:none} .site-nav summary::after{content:' ▾'}
-    .site-nav details>div{position:absolute;top:100%;right:8px;z-index:200;min-width:200px;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(16,38,61,.25);padding:6px}
+    .site-nav details>div{position:absolute;top:100%;left:0;z-index:200;min-width:200px;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(16,38,61,.25);padding:6px}
     .site-nav details>div a{display:block;padding:12px 14px;border:0}
     @media(max-width:600px){.site-nav .nav-links{gap:4px 12px}.site-nav summary,.site-nav .nav-links>li>a{font-size:.64rem}}
   </style>`);
+  list.addEventListener('toggle', e => { // nudge a menu that would run off the screen
+    const box = e.target.querySelector('div');
+    if (!e.target.open || !box) return;
+    box.style.transform = '';
+    const r = box.getBoundingClientRect(), over = r.right - document.documentElement.clientWidth + 8;
+    if (over > 0) box.style.transform = `translateX(${-over}px)`;
+  }, true);
   const closeOthers = target => list.querySelectorAll('details[open]').forEach(d => { if (!d.contains(target)) d.open = false; });
   document.addEventListener('click', e => closeOthers(e.target));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOthers(null); });

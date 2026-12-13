@@ -9,7 +9,8 @@ window.CALENDAR_NOTES = {
     // { day: 4, title: 'Warhammer 40k Night', time: '6pm' },
   ],
 
-  // One-off dates (year-month-day)
+  // One-off dates (year-month-day). These get a dot:
+  // add type: 'tcg' or type: 'wargaming', otherwise it shows as other.
   once: [
     { date: '2027-02-05', title: 'MTG Nauctis Release', time: '5pm' },
   ],

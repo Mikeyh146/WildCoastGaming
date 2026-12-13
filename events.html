@@ -63,6 +63,11 @@ footer{background:var(--ink);color:var(--mist);padding:50px 24px 24px;font-size:
 @media(max-width:640px){.event{grid-template-columns:1fr}.event>div{grid-column:1}.event>img{max-height:200px}}
 </style>
 <style>.site-nav{flex-wrap:wrap;gap:6px}.site-nav .nav-links{display:flex!important;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0;padding:0}</style>
+<style>
+.events{max-width:1100px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.event{display:flex;flex-direction:column;border-left:0;border-top:4px solid var(--teal)}
+.event>img{height:170px}.event>div{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px}.event .button{margin-top:auto}
+</style>
 </head>
 <body>
 <nav class="site-nav">
@@ -120,10 +125,9 @@ async function load(){
     const when = new Date(e.date + 'T12:00:00').toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
     return `<article class="event">
       ${e.featuredImage ? `<img src="${esc(e.featuredImage.url)}" alt="">` : ''}
-      <div><h2>${esc(e.title)}</h2><p class="when">${when}</p><p>${esc(e.description)}</p>
-      ${open.length ? `<form action="/"><select name="add" aria-label="Ticket type">${open.map(v =>
-        `<option value="${esc(v.id)}">${v.title === 'Default Title' ? 'Ticket' : esc(v.title)}: ${price(v)}</option>`).join('')}</select>
-        <button class="button">Buy ticket</button></form>` : '<p><strong>Sold out</strong></p>'}
+      <div><h2>${esc(e.title)}</h2><p class="when">${when}</p>
+      <p>${open.length ? 'Tickets: ' + price(open.reduce((a,b) => Number(a.price.amount) <= Number(b.price.amount) ? a : b)) + (open.length > 1 ? ' and up' : '') : '<strong>Sold out</strong>'}</p>
+      <a class="button" href="/events/${encodeURIComponent(e.handle)}">View event</a>
       </div></article>`;
   }).join('');
 }
