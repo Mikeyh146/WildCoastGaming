@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Discover Wild Coast Gaming — a Pembrokeshire hobby hub for trading card games, tabletop adventures and miniatures.">
+  <title>Calendar | Wild Coast Gaming</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/images/Wlogo.jpg">
+  <style>
+:root{--ink:#10263D;--bg:#F5F4F0;--slate:#4B5663;--teal:#33A7B7;--mist:#C8CCD1;--orange:#FF8C42}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+h1,h2,h3,blockquote{font-family:'Orbitron',sans-serif;line-height:1.25}
+h1{font-size:clamp(1.8rem,5vw,3rem);margin:12px 0 16px}
+h2{font-size:clamp(1.25rem,3vw,1.9rem);margin-bottom:16px}
+h3{font-size:.95rem;margin-bottom:10px}
+p+p{margin-top:14px}
+.site-nav{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:10px 24px}
+.logo-img{height:64px;display:block}
+.nav-links{list-style:none}
+.nav-links a{font:700 .74rem 'Orbitron',sans-serif;text-transform:uppercase;text-decoration:none;color:var(--ink);border-bottom:2px solid var(--teal);padding:8px 4px}
+.info-banner{background:#0d2033;color:var(--bg);font-size:.74rem}
+.info-inner{max-width:1200px;margin:auto;padding:9px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 24px}
+.info-social,.info-items{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.info-inner a{color:inherit;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.info-inner svg{width:16px;height:16px}
+.soon{font-style:normal;color:var(--orange)}
+.hero{text-align:center;padding:80px 24px;color:var(--bg);background:linear-gradient(135deg,#10263D,#1c3a56 60%,#2a5570)}
+.hero p{max-width:520px;margin:auto;color:var(--mist)}
+.eyebrow{font:600 .68rem 'Orbitron',sans-serif;letter-spacing:.25em;text-transform:uppercase;color:var(--teal)}
+.intro,.story,.values,.community,.cta{max-width:1100px;margin:32px auto;width:calc(100% - 28px)}
+.intro{text-align:center;max-width:760px;padding:16px}
+.story,.community{display:grid;grid-template-columns:1fr 1fr;border-radius:20px;overflow:hidden}
+.story{background:var(--ink);color:var(--bg)}
+.community{background:#fff}
+.story-copy,.community-copy{padding:clamp(26px,5vw,52px)}
+.story-image,.community-image{min-height:320px;background:center/cover}
+.story-image{background-image:url("https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1400&q=85")}
+.community-image{background-image:url("https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1400&q=85")}
+.section-head{margin-bottom:22px}
+.value-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.value-card{background:#fff;border:1px solid rgba(16,38,61,.12);border-top:3px solid var(--teal);border-radius:16px;padding:24px}
+.quote-band{background:var(--ink);color:var(--bg);text-align:center;padding:56px 24px}
+.quote-band blockquote{max-width:760px;margin:auto;font-size:clamp(1.1rem,3vw,1.6rem)}
+.quote-band p{color:var(--teal);margin-top:18px;font-size:.8rem}
+.cta{text-align:center;padding:24px 16px 40px}
+.button{display:inline-block;margin-top:22px;background:var(--orange);color:#1a0e05;border-radius:999px;padding:14px 26px;text-decoration:none;font:700 .72rem 'Orbitron',sans-serif;text-transform:uppercase}
+footer{background:var(--ink);color:var(--mist);padding:50px 24px 24px;font-size:.84rem}
+.footer-inner{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:32px}
+.footer-col h3{color:var(--bg);text-transform:uppercase;font-size:.78rem}
+.footer-col a{display:block;color:var(--mist);text-decoration:none;margin-bottom:8px}
+.footer-logo{display:inline-block;background:#fff;padding:8px 12px;border-radius:10px;line-height:0;margin-bottom:10px}
+.footer-logo img{height:44px}
+.footer-bottom{text-align:center;margin-top:36px;font-size:.72rem}
+@media(max-width:760px){.story,.community{grid-template-columns:1fr}.logo-img{height:46px}.hero{padding:56px 20px}}
+.events{max-width:900px;margin:32px auto;width:calc(100% - 28px);display:grid;gap:16px}
+.event{display:grid;grid-template-columns:220px 1fr;background:#fff;border-radius:16px;overflow:hidden;border-left:4px solid var(--teal)}
+.event>img{width:100%;height:100%;object-fit:cover}.event>div{padding:20px;grid-column:2}
+.when{font-weight:700;color:#d66a27}.event select{font:inherit;padding:10px;margin:14px 8px 0 0}.event .button{border:0;cursor:pointer;margin-top:14px}
+@media(max-width:640px){.event{grid-template-columns:1fr}.event>div{grid-column:1}.event>img{max-height:200px}}
+.cal{max-width:900px;margin:28px auto;width:calc(100% - 20px)}.bar{display:flex;justify-content:space-between;align-items:center}
+.bar button{font:700 1.2rem sans-serif;border:0;border-radius:50%;width:40px;height:40px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0}.grid b{text-align:center;font-size:.75rem}
+.day{min-height:66px;border:1px solid var(--mist);border-radius:10px;background:#fff;font:inherit;color:var(--ink);cursor:pointer}
+.day small{display:block;font-size:.65rem;overflow-wrap:anywhere}.day.shut{background:#e4e4e2;color:#6b7480}.day.has{border:2px solid var(--orange)}.day[aria-pressed=true]{background:var(--ink);color:#fff}
+#info{background:#fff;border-radius:16px;padding:20px}
+</style>
+</head>
+<body>
+<nav class="site-nav">
+  <a class="logo-link" href="/"><img class="logo-img" src="/images/Wlogo.jpg" alt="Wild Coast Gaming" onerror="this.replaceWith(document.createTextNode('WILD COAST GAMING'))"></a>
+  <ul class="nav-links">
+    <li><a href="https://wildcoastgaming-store.myshopify.com/account" id="login-link">Login</a></li>
+  </ul>
+</nav>
+<div class="info-banner">
+  <div class="info-inner">
+    <div class="info-social">
+      <a href="https://www.facebook.com/share/1DQQ3DRkhT/?mibextid=wwXIfr" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>Facebook</a>
+      <a href="https://www.instagram.com/YOUR_INSTAGRAM_NAME" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>Instagram</a>
+    </div>
+    <div class="info-items">
+      <span><b>Click &amp; Collect</b> in shop</span>
+      <span><b>Games Hall</b> <em class="soon">Coming soon</em></span>
+    </div>
+  </div>
+</div>
+
+
+  <main><section class="hero"><h1>What’s on</h1><p>Pick a day to see opening times and events, then book a free table.</p></section>
+<div class="cal"><div class="bar"><button id="prev" aria-label="Previous month">‹</button><h2 id="month"></h2><button id="next" aria-label="Next month">›</button></div>
+<div class="grid" id="grid"></div><div id="info" aria-live="polite">Choose a day.</div></div></main>
+<script src="/shop-config.js"></script>
+<script src="/calendar-notes.js"></script>
+<script>
+const OPEN_DAYS = [2,3,4,5,6]; // Sunday = 0. Keep in step with OPENING_HOURS in functions/_shared.js
+const HOURS = '2pm–10:30pm (may vary on event days)';
+const $ = id => document.getElementById(id);
+const iso = d => d.toLocaleDateString('en-CA');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = iso(new Date());
+let events = [], month = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+
+function notesFor(key){
+  const n = window.CALENDAR_NOTES || {}, day = new Date(key + 'T12:00:00').getDay();
+  return [...(n.skip || []).includes(key) ? [] : (n.weekly || []).filter(x => x.day === day),
+          ...(n.once || []).filter(x => x.date === key)];
+}
+
+function show(key, btn){
+  document.querySelectorAll('.day').forEach(b => b.setAttribute('aria-pressed', b === btn));
+  const d = new Date(key + 'T12:00:00'), open = OPEN_DAYS.includes(d.getDay());
+  const list = events.filter(e => e.date === key);
+  $('info').innerHTML = `<h2>${d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</h2>
+    <p>${open ? 'Open ' + HOURS : 'Closed'}</p>
+    ${notesFor(key).map(x => `<p><strong>${esc(x.title)}</strong>${x.time ? ' from ' + esc(x.time) : ''}</p>`).join('')}
+    ${list.map(e => `<p><strong>${esc(e.title)}</strong> <a href="/events.html">Details and tickets</a></p>`).join('')}
+    ${open && key >= today ? `<a class="button" href="/book.html?date=${key}">Book a table</a>` : ''}`;
+}
+function draw(){
+  $('month').textContent = month.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  const g = $('grid');
+  g.innerHTML = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x => `<b>${x}</b>`).join('') + '<span></span>'.repeat((month.getDay()+6)%7);
+  const days = new Date(month.getFullYear(), month.getMonth()+1, 0).getDate();
+  for (let n = 1; n <= days; n++){
+    const d = new Date(month.getFullYear(), month.getMonth(), n), key = iso(d);
+    const open = OPEN_DAYS.includes(d.getDay()), count = events.filter(e => e.date === key).length, notes = notesFor(key);
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'day' + (open ? '' : ' shut') + (count || notes.length ? ' has' : '');
+    b.innerHTML = `${n}<small>${count + notes.length > 1 ? (count + notes.length) + ' events' : notes.length ? esc(notes[0].title) : count ? 'Event' : open ? 'Open' : 'Closed'}</small>`;
+    b.onclick = () => show(key, b);
+    g.appendChild(b);
+  }
+}
+$('prev').onclick = () => { month.setMonth(month.getMonth()-1); draw(); };
+$('next').onclick = () => { month.setMonth(month.getMonth()+1); draw(); };
+draw();
+fetch('https://wildcoastgaming-store.myshopify.com/api/2026-04/graphql.json', {
+  method:'POST',
+  headers:{ 'Content-Type':'application/json', 'X-Shopify-Storefront-Access-Token': window.WCG_CONFIG.token },
+  body: JSON.stringify({ query: '{ products(first:100, query:"product_type:Event"){ nodes{ title tags } } }' })
+}).then(r => r.json()).then(j => {
+  events = j.data.products.nodes.map(e => ({ title:e.title, date:(e.tags.find(t => /^date:\d{4}-\d{2}-\d{2}$/i.test(t)) || '').slice(5) }));
+  draw();
+}).catch(() => { $('info').textContent = 'Couldn’t load events. Opening days are still shown.'; });
+</script>
+<footer>
+  <div class="footer-inner">
+    <div class="footer-col">
+      <div class="footer-brand"><span class="footer-logo"><img src="/images/Wlogo.jpg" alt="Wild Coast Gaming" onerror="this.parentNode.replaceWith(document.createTextNode('WILD COAST GAMING'))"></span></div>
+      <p>A hobby hub for trading card games, tabletop adventures and miniatures, right on Pembrokeshire's Wild Coast.</p>
+    </div>
+    <div class="footer-col">
+      <h3>About</h3>
+      <a href="/ourstory.html">Our Story</a>
+      <a href="/book.html">Book a Table</a>
+      <a href="/events.html">Events &amp; Game Nights</a>
+      <a href="/visit.html">Visit Us</a>
+      <a href="/faq.html">FAQ</a>
+    </div>
+    <div class="footer-col">
+      <h3>Contact Us</h3>
+      <a href="mailto:info@wildcoastgaming.co.uk">info@wildcoastgaming.co.uk</a>
+      <a href="#">Facebook</a>
+      <p>Haverfordwest, Pembrokeshire</p>
+    </div>
+    <div class="footer-col">
+      <h3>Policies</h3>
+      <a href="/terms.html">Terms &amp; Conditions</a>
+      <a href="/privacy.html">Privacy Policy</a>
+      <a href="/returns.html">Shipping &amp; Returns</a>
+      <a href="/admin.html">Staff login</a>
+    </div>
+  </div>
+  <div class="footer-bottom">&copy; 2026 Wild Coast Gaming Ltd &bull; Registered in England and Wales, no. 17349620 &bull; Registered office: 58 Furzy Park, Haverfordwest, SA61 1HQ</div>
+</footer>
+</body>
+</html>

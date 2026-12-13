@@ -66,7 +66,7 @@
 
     <div id="form-view">
       <h1>Book a Table</h1>
-      <p class="sub">Pick your game, your time, and we'll hold the table. Pay at the shop. Open Wed–Sun, 10am–10pm.</p>
+      <p class="sub">Pick your game, your time, and we'll hold the table. Table booking is free. Open Tuesday to Saturday, 2pm to 10:30pm (may vary on event days). Under-12s need an adult with them. From 6pm, anyone under 16 needs an adult.</p>
 
       <div class="step">
         <label class="step-label">1. Table type</label>
@@ -97,10 +97,8 @@
       <div class="step">
         <label class="step-label">3. Booking length</label>
         <div class="choice-grid" id="duration-choices">
-          <div class="choice" data-duration="3.5">Up to 3.5 hrs<span class="price">£4pp</span></div>
-          <div class="choice" data-duration="7.5">5–7.5 hrs<span class="price">£6.50pp</span></div>
-          <div class="choice" data-duration="10">7.5–10 hrs<span class="price">£9pp</span></div>
-          <div class="choice" data-duration="12">10–12 hrs<span class="price">£12pp</span></div>
+          <div class="choice" data-duration="3.5">Up to 3.5 hrs</div>
+          <div class="choice" data-duration="7.5">Up to 7.5 hrs</div>
         </div>
       </div>
 
@@ -115,7 +113,7 @@
         <label class="step-label">5. Choose a time</label>
         <div id="slots"></div>
         <p class="empty-note hidden" id="no-slots">No availability that day — try another date or shorter duration.</p>
-        <p class="closed-note hidden" id="shop-closed">We're closed that day — open Wednesday to Sunday.</p>
+        <p class="closed-note hidden" id="shop-closed">We're closed that day — open Tuesday to Saturday.</p>
       </div>
 
       <div class="step hidden" id="contact-step">
@@ -138,7 +136,6 @@
         <dt>Table</dt><dd id="conf-service"></dd>
         <dt>Date &amp; time</dt><dd id="conf-time"></dd>
         <dt>Party size</dt><dd id="conf-party"></dd>
-        <dt>Total to pay in-shop</dt><dd id="conf-price"></dd>
       </dl>
       <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:24px;">
         <a class="primary" id="conf-google-cal" href="#" target="_blank" style="text-decoration:none; text-align:center; padding:12px 18px; font-family:'Orbitron',sans-serif; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em; border:1px solid var(--ink); color:var(--ink); clip-path:polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);">Add to Google Calendar</a>
@@ -158,8 +155,9 @@ const SERVICES = [
 ];
 
 const GAME_SYSTEMS = {
-  warhammer: ['Warhammer 40,000', 'Age of Sigmar', 'Other'],
+  warhammer: ['Warhammer 40,000', 'Age of Sigmar', 'Kill Team', 'The Old World', 'Horus Heresy', 'Other'],
   tcg: ['Magic: The Gathering', 'Pokémon', 'Yu-Gi-Oh!', 'One Piece Card Game', 'Other'],
+  casual: ['Board game', 'Skirmish game with terrain', 'Other'],
   dnd: ['Dungeons & Dragons', 'Pathfinder', 'Call of Cthulhu', 'Other'],
 };
 
@@ -218,10 +216,16 @@ document.querySelectorAll('#duration-choices .choice').forEach(el => {
 });
 
 document.getElementById('booking-date').min = new Date().toISOString().split('T')[0];
+const wanted = new URLSearchParams(location.search).get('date'); // from the calendar
+if (wanted) document.getElementById('booking-date').value = wanted;
 
 document.getElementById('check-availability').addEventListener('click', async () => {
   const date = document.getElementById('booking-date').value;
   const partySize = parseInt(document.getElementById('party-size').value, 10);
+  if (selectedService && !selectedSystem && !document.getElementById('system-step').classList.contains('hidden')) {
+    alert('Please tell us which game you’re playing.');
+    return;
+  }
   if (!selectedService || !selectedDuration || !date) {
     alert('Please choose a table type, booking length, and date first.');
     return;
@@ -305,14 +309,13 @@ document.getElementById('submit-booking').addEventListener('click', async () => 
   document.getElementById('conf-service').textContent = data.serviceName;
   document.getElementById('conf-time').textContent = `${data.date} · ${data.startTime}–${data.endTime}`;
   document.getElementById('conf-party').textContent = data.partySize;
-  document.getElementById('conf-price').textContent = `£${data.priceTotal.toFixed(2)}`;
 
   const toGCalDate = (dateStr, timeStr) => `${dateStr.replace(/-/g, '')}T${timeStr.replace(':', '')}00`;
   const gcalUrl = new URL('https://www.google.com/calendar/render');
   gcalUrl.searchParams.set('action', 'TEMPLATE');
   gcalUrl.searchParams.set('text', `Wild Coast Gaming — ${data.serviceName}`);
   gcalUrl.searchParams.set('dates', `${toGCalDate(data.date, data.startTime)}/${toGCalDate(data.date, data.endTime)}`);
-  gcalUrl.searchParams.set('details', `Reference ${data.reference}. Party of ${data.partySize}. Pay in-shop.`);
+  gcalUrl.searchParams.set('details', `Reference ${data.reference}. Party of ${data.partySize}.`);
   gcalUrl.searchParams.set('location', 'Wild Coast Gaming, Haverfordwest, Pembrokeshire');
   document.getElementById('conf-google-cal').href = gcalUrl.toString();
 

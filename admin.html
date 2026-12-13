@@ -139,9 +139,7 @@ let token = '';
 let role = '';
 const DURATIONS = [
   { key: '3.5', label: 'Up to 3.5 hrs' },
-  { key: '7.5', label: '5–7.5 hrs' },
-  { key: '10', label: '7.5–10 hrs' },
-  { key: '12', label: '10–12 hrs' },
+  { key: '7.5', label: 'Up to 7.5 hrs' },
 ];
 
 document.querySelectorAll('.tab').forEach(tab => {
@@ -247,7 +245,7 @@ function renderBookings() {
       <tr class="${b.status === 'cancelled' ? 'cancelled' : ''}" id="row-${b.id}">
         <td>${b.date}</td>
         <td>${b.start_time}–${b.end_time}</td>
-        <td>${b.service_name}${b.game_system ? `<br><span style="color:#4B5663;font-size:0.75rem;">${b.game_system}</span>` : ''}</td>
+        <td>${b.service_name}${b.game_system ? `<br><span style="color:#4B5663;font-size:0.75rem;">${b.game_system}</span>` : ''}${b.service_key === 'warhammer' || /terrain/i.test(b.game_system || '') ? '<br><strong style="color:#d66a27;font-size:0.75rem;">Set out terrain</strong>' : ''}</td>
         <td>${[b.tables_small ? `${b.tables_small} small` : '', b.tables_large ? `${b.tables_large} large` : ''].filter(Boolean).join(' + ') || '—'}</td>
         <td>${b.party_size}</td>
         <td>${b.points_total || '—'}</td>

@@ -6,9 +6,9 @@ export const CAPACITY = { large: 6, small: 7 };
 export const PARTY_PER_TABLE = 6;
 
 export const OPENING_HOURS = {
-  0: { open: 10, close: 22 }, 1: null, 2: null,
-  3: { open: 10, close: 22 }, 4: { open: 10, close: 22 },
-  5: { open: 10, close: 22 }, 6: { open: 10, close: 22 },
+  0: null, 1: null,
+  2: { open: 14, close: 22.5 }, 3: { open: 14, close: 22.5 }, 4: { open: 14, close: 22.5 },
+  5: { open: 14, close: 22.5 }, 6: { open: 14, close: 22.5 },
 };
 
 export function getOpeningHoursFor(dateStr) {
@@ -18,14 +18,12 @@ export function getOpeningHoursFor(dateStr) {
 }
 
 export const DURATION_BRACKETS = {
-  '3.5': { hours: 3.5, label: 'Up to 3.5 hours', pricePerPerson: 4 },
-  '7.5': { hours: 7.5, label: '5–7.5 hours',      pricePerPerson: 6.5 },
-  '10':  { hours: 10,  label: '7.5–10 hours',     pricePerPerson: 9 },
-  '12':  { hours: 12,  label: '10–12 hours',      pricePerPerson: 12 },
+  '3.5': { hours: 3.5, label: 'Up to 3.5 hours', pricePerPerson: 0 },
+  '7.5': { hours: 7.5, label: 'Up to 7.5 hours',      pricePerPerson: 0 },
 };
 
 export const GAME_SYSTEMS = {
-  warhammer: ['Warhammer 40,000', 'Age of Sigmar', 'Other'],
+  warhammer: ['Warhammer 40,000', 'Age of Sigmar', 'Kill Team', 'The Old World', 'Horus Heresy', 'Other'],
   tcg: ['Magic: The Gathering', 'Pokémon', 'Yu-Gi-Oh!', 'One Piece Card Game', 'Other'],
   dnd: ['Dungeons & Dragons', 'Pathfinder', 'Call of Cthulhu', 'Other'],
 };
@@ -175,7 +173,6 @@ export async function sendConfirmationEmail(env, booking) {
           <li><strong>Time:</strong> ${booking.start_time}–${booking.end_time}</li>
           <li><strong>Party size:</strong> ${booking.party_size}</li>
           ${booking.points_total ? `<li><strong>Points total:</strong> ${booking.points_total}</li>` : ''}
-          <li><strong>Total to pay in-shop:</strong> £${booking.price_total.toFixed(2)}</li>
         </ul>
         <p><a href="${manageLink(booking)}">Cancel or change this booking</a></p>
         <p>See you at Wild Coast Gaming, Haverfordwest!</p>
@@ -215,7 +212,6 @@ export async function sendAmendedEmail(env, booking) {
           <li><strong>Date:</strong> ${booking.date}</li>
           <li><strong>Time:</strong> ${booking.start_time}–${booking.end_time}</li>
           <li><strong>Party size:</strong> ${booking.party_size}</li>
-          <li><strong>Total to pay in-shop:</strong> £${booking.price_total.toFixed(2)}</li>
         </ul>
         <p><a href="${manageLink(booking)}">View, cancel, or change this booking</a></p>
       </div>
@@ -234,7 +230,7 @@ export function buildIcs(booking) {
     `DTSTART:${dt(booking.date, booking.start_time)}`,
     `DTEND:${dt(booking.date, booking.end_time)}`,
     `SUMMARY:Wild Coast Gaming — ${booking.service_name}`,
-    `DESCRIPTION:Reference ${booking.reference}. Party of ${booking.party_size}. Pay in-shop.`,
+    `DESCRIPTION:Reference ${booking.reference}. Party of ${booking.party_size}.`,
     'LOCATION:Wild Coast Gaming, Haverfordwest, Pembrokeshire',
     'END:VEVENT', 'END:VCALENDAR',
   ].join('\r\n');
