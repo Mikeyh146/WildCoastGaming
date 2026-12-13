@@ -3,14 +3,14 @@
 // link:  where "Find out more" goes, e.g. '/events.html'. Leave '' for none.
 window.HERO_SLIDES = [
   {
-    image: "BlackLogoLong.jpg",
+    image: '/images/WIPshop.jpg',
     eyebrow: "Wild Coast Gaming",
     title: "Were almost here!",
     text: "Haverfordwest get ready, were opening very soon.",
     link: "",
   },
     {
-    image: "BlackLogoLong.jpg",
+    image: "",
     eyebrow: "Trading Card Games",
     title: "Build Your Deck",
     text: "Magic, Pokémon, Yu-Gi-Oh! and more — singles, sealed product, and everything to sleeve it up.",

@@ -48,3 +48,52 @@ globalThis.tablesHeld = (date, size, start, end) => {
   const n = hold[size] ?? 0;
   return Number.isInteger(n) && n >= 0 ? n : 99;
 };
+
+// ---- Top menu (edit the links here) and phone links ----
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => {
+  const C = globalThis.SITE_CONFIG;
+  document.querySelectorAll('a[href^="tel:"]').forEach(a => {
+    a.href = 'tel:' + C.phone.replace(/\s/g, '');
+    if (/^[\d ]+$/.test(a.textContent)) a.textContent = C.phone;
+  });
+  const list = document.querySelector('.site-nav .nav-links');
+  if (!list || !list.querySelector('a[href="/events.html"]')) return; // leaves other menus alone
+  const login = list.querySelector('#login-link')?.parentElement;
+  const menu = (label, links) => `<li><details name="nav"><summary>${label}</summary><div>${links.map(([t, u]) => `<a href="${u}">${t}</a>`).join('')}</div></details></li>`;
+  list.innerHTML = '<li><a href="/">Shop</a></li>'
+    + menu('What’s on', [['Events', '/events.html'], ['Calendar', '/calendar.html'], ['Book a table', '/book.html']])
+    + menu('About', [['Our story', '/ourstory.html'], ['Visit us', '/visit.html']]);
+  if (login) list.appendChild(login);
+  document.head.insertAdjacentHTML('beforeend', `<style>
+    .site-nav .nav-links{align-items:center}
+    .site-nav summary{cursor:pointer;list-style:none;font:700 .74rem 'Orbitron',sans-serif;text-transform:uppercase;padding:8px 2px}
+    .site-nav summary::-webkit-details-marker{display:none} .site-nav summary::after{content:' ▾'}
+    .site-nav details>div{position:absolute;top:100%;right:8px;z-index:200;min-width:200px;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(16,38,61,.25);padding:6px}
+    .site-nav details>div a{display:block;padding:12px 14px;border:0}
+    @media(max-width:600px){.site-nav .nav-links{gap:4px 12px}.site-nav summary,.site-nav .nav-links>li>a{font-size:.64rem}}
+  </style>`);
+  const closeOthers = target => list.querySelectorAll('details[open]').forEach(d => { if (!d.contains(target)) d.open = false; });
+  document.addEventListener('click', e => closeOthers(e.target));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOthers(null); });
+});
+
+// ---- Product search box in the top bar ----
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => {
+  const nav = document.querySelector('.site-nav');
+  if (!nav || !nav.querySelector('a[href="/events.html"]')) return;
+  nav.insertAdjacentHTML('beforeend', '<form class="site-search" action="/" role="search"><input type="search" name="q" placeholder="Search products" aria-label="Search products"><button>Search</button></form>');
+  document.head.insertAdjacentHTML('beforeend', `<style>
+    .site-nav{flex-wrap:wrap}
+    .site-search{flex-basis:100%;display:flex;gap:6px;max-width:520px;margin:4px auto 0}
+    .site-search input{flex:1;min-width:0;font-size:16px;padding:8px 14px;border:1px solid #C8CCD1;border-radius:999px}
+    .site-search button{border:0;border-radius:999px;padding:8px 16px;background:#FF8C42;font-weight:700;cursor:pointer}
+  </style>`);
+  const form = nav.querySelector('.site-search'), input = form.q;
+  input.value = new URLSearchParams(location.search).get('q') || '';
+  if (typeof searchProducts !== 'function') return; // other pages: go to the homepage
+  input.addEventListener('input', () => searchProducts(input.value));
+  form.addEventListener('submit', e => {
+    e.preventDefault(); searchProducts(input.value); input.blur();
+    document.querySelector('.products-section').scrollIntoView({ behavior: 'smooth' });
+  });
+});

@@ -305,6 +305,7 @@
     </div>
     <div class="info-items">
       <span><b>Click &amp; Collect</b> in shop</span>
+      <a href="tel:01437723333"><b>Call us</b> 01437 723333</a>
       <a href="mailto:info@wildcoastgaming.co.uk"><b>Email us</b> for more product info</a>
       <span><b>Games Hall</b> <em class="soon">Coming soon</em></span>
     </div>
@@ -374,17 +375,14 @@
       <p>A hobby hub for trading card games, tabletop adventures and miniatures, right on Pembrokeshire's Wild Coast.</p>
     </div>
     <div class="footer-col">
-      <h3>About</h3>
-      <a href="/ourstory.html">Our Story</a>
-      <a href="#book" class="open-book-link">Book a Table</a>
-      <a href="/events.html">Events &amp; Game Nights</a>
-      <a href="/visit.html">Visit Us</a>
+      <h3>Help</h3>
       <a href="/faq.html">FAQ</a>
     </div>
     <div class="footer-col">
       <h3>Contact Us</h3>
+      <a href="tel:01437723333">01437 723333</a>
       <a href="mailto:info@wildcoastgaming.co.uk">info@wildcoastgaming.co.uk</a>
-      <a href="#">Facebook</a>
+      <a href="https://www.facebook.com/profile.php?id=61578535055608" target="_blank" rel="noopener">Facebook</a>
       <p>Haverfordwest, Pembrokeshire</p>
     </div>
     <div class="footer-col">
@@ -920,24 +918,38 @@ function showDebug(n){
 }
 
 let browseAll = false, visibleLimit = 24;
+let searchTerm = new URLSearchParams(location.search).get('q') || '', catalogueLoaded = false;
+function searchProducts(term){
+  searchTerm = term.trim();
+  if (searchTerm) { activeMenuNode = null; activeTag = ''; }
+  if (catalogueLoaded) { renderTagFilters(); renderProducts(); }
+}
+// lower case, no accents, so “pokemon” finds “Pokémon”
+const plain = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const HOME_COUNT = 8, PAGE_SIZE = 24;
 
 function renderProducts(){
   const categoryProducts = productsForNode(activeMenuNode);
-  const filtered = activeTag
+  if (activeMenuNode || activeTag) searchTerm = ''; // choosing a category ends the search
+  const words = plain(searchTerm).split(/\s+/).filter(Boolean);
+  const filtered = words.length
+    ? allProducts.filter(p => words.every(w => plain([p.name, ...(p.tags || [])].join(' ')).includes(w)))
+    : activeTag
     ? categoryProducts.filter(p => (p.tags || []).some(tag => tag.toLocaleLowerCase() === activeTag.toLocaleLowerCase()))
     : categoryProducts;
 
   // reset paging whenever the selection changes
-  const key = (activeMenuNode ? activeMenuLabel : '') + '|' + activeTag;
+  const key = (activeMenuNode ? activeMenuLabel : '') + '|' + activeTag + '|' + searchTerm;
   if (key !== renderProducts._key) { renderProducts._key = key; visibleLimit = PAGE_SIZE; }
 
-  const isHome = !activeMenuNode && !activeTag && !browseAll;
+  const isHome = !searchTerm && !activeMenuNode && !activeTag && !browseAll;
   const list = isHome ? filtered.slice(0, HOME_COUNT) : filtered.slice(0, visibleLimit);
   const heading = isHome ? 'Newest Arrivals' : (activeTag || activeMenuLabel);
 
-  document.getElementById('products-title').textContent = heading;
-  document.getElementById('products-sub').textContent = isHome
+  document.getElementById('products-title').textContent = searchTerm ? 'Search results' : heading;
+  document.getElementById('products-sub').textContent = searchTerm
+    ? `${filtered.length} items matching “${searchTerm}”`
+    : isHome
     ? 'Fresh in at Wild Coast Gaming'
     : activeTag
       ? `Showing products tagged “${activeTag}” · ${filtered.length} items`
@@ -950,7 +962,7 @@ function renderProducts(){
   grid.innerHTML = '';
   more.innerHTML = '';
   if (!list.length) {
-    grid.innerHTML = '<div class="products-sub">Nothing here yet — check back soon.</div>';
+    grid.innerHTML = `<div class="products-sub">${searchTerm ? 'No products match your search.' : 'Nothing here yet — check back soon.'}</div>`;
     return;
   }
 
@@ -992,7 +1004,7 @@ function renderProducts(){
   } else if (!isHome && filtered.length > list.length) {
     addButton(`Show more (${filtered.length - list.length} left)`, 'primary', () => { visibleLimit += PAGE_SIZE; renderProducts(); });
   }
-  if (browseAll && !activeMenuNode && !activeTag) {
+  if (browseAll && !searchTerm && !activeMenuNode && !activeTag) {
     addButton('Back to newest', '', () => { browseAll = false; renderProducts(); });
   }
   showDebug(list.length);
@@ -1003,8 +1015,10 @@ async function loadCatalogue(){
   grid.innerHTML = '<div class="products-sub">Loading products…</div>';
   try {
     allProducts = (await getProducts()).filter(p => p.type !== 'Event'); // tickets live on /events.html
+    catalogueLoaded = true;
     renderTagFilters();
     renderProducts();
+    if (searchTerm) document.querySelector('.products-section').scrollIntoView();
   } catch (e) {
     window.__wcgDebug = { error:String(e.message || e).slice(0,300) };
     grid.innerHTML = '<div class="products-sub">Couldn’t load products right now — please try again.</div>';
