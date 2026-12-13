@@ -1,20 +1,17 @@
+import '../settings/general.js';
+import '../settings/tables-held.js';
+import '../scripts/site.js';
+import '../settings/tables-held.js';
 // Shared constants + helpers for the booking API.
 // Files/folders starting with "_" are not routed by Cloudflare Pages
 // Functions, so this is safe to import from the actual route handlers.
 
-export const CAPACITY = { large: 6, small: 7 };
-export const PARTY_PER_TABLE = 6;
+export const CAPACITY = globalThis.SITE_CONFIG.tables;
+export const PARTY_PER_TABLE = globalThis.SITE_CONFIG.peoplePerTable;
 
-export const OPENING_HOURS = {
-  0: null, 1: null,
-  2: { open: 14, close: 22.5 }, 3: { open: 14, close: 22.5 }, 4: { open: 14, close: 22.5 },
-  5: { open: 14, close: 22.5 }, 6: { open: 14, close: 22.5 },
-};
 
-export function getOpeningHoursFor(dateStr) {
-  const [y, m, d] = dateStr.split('-').map(Number);
-  const day = new Date(y, m - 1, d).getDay();
-  return OPENING_HOURS[day];
+export function getOpeningHoursFor(date) {
+  return globalThis.SITE.hoursFor(date); // set in /site-config.js
 }
 
 export const DURATION_BRACKETS = {
@@ -91,7 +88,7 @@ export async function tryAllocate(db, date, startTime, endTime, serviceKey, part
   const available = {};
   for (const size of order) {
     const used = await tablesInUse(db, date, size, startTime, endTime, excludeBookingId);
-    available[size] = CAPACITY[size] - used;
+    available[size] = CAPACITY[size] - used - globalThis.tablesHeld(date, size, startTime, endTime);
   }
 
   let remaining = needed;
@@ -144,7 +141,7 @@ async function sendEmail(env, { to, name, subject, html }) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'api-key': env.BREVO_API_KEY },
     body: JSON.stringify({
-      sender: { name: 'Wild Coast Gaming', email: 'info@wildcoastgaming.co.uk' },
+      sender: { name: 'Wild Coast Gaming', email: globalThis.SITE_CONFIG.email },
       to: [{ email: to, name }],
       subject,
       htmlContent: html,
@@ -153,7 +150,7 @@ async function sendEmail(env, { to, name, subject, html }) {
 }
 
 function manageLink(booking) {
-  return `https://www.wildcoastgaming.co.uk/manage.html?ref=${booking.reference}&token=${booking.manage_token}`;
+  return `${globalThis.SITE_CONFIG.siteUrl}/manage.html?ref=${booking.reference}&token=${booking.manage_token}`;
 }
 
 export async function sendConfirmationEmail(env, booking) {

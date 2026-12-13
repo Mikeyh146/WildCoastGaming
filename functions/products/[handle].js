@@ -1,6 +1,7 @@
+import '../../settings/general.js';
 // Serves /products/<handle> for every Shopify product.
-const SHOP = 'wildcoastgaming-store.myshopify.com';
-const TOKEN = '13bcb5408df60214e3f560bc1b7525c5'; // public Storefront token (same as shop-config.js)
+const SHOP = globalThis.SITE_CONFIG.shopDomain;
+const TOKEN = globalThis.SITE_CONFIG.storefrontToken;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gbp = n => '£' + Number(n).toFixed(2);
@@ -16,7 +17,7 @@ ${image ? `<meta property="og:image" content="${esc(image)}">` : ''}
 <link rel="icon" href="/images/Wlogo.jpg">
 <style>
 body{margin:0;font-family:system-ui,sans-serif;background:#F5F4F0;color:#10263D}
-header{background:#fff;padding:10px 24px} header img{height:56px}
+header{background:#fff;padding:10px 24px} header img{height:56px} header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px} nav a{color:#10263D;margin-right:14px;font-weight:700;text-decoration:none}
 main{max-width:900px;margin:0 auto;padding:24px;display:flex;flex-wrap:wrap;gap:32px}
 main>*{flex:1 1 300px;min-width:0} main img{max-width:100%;height:auto;border-radius:16px}
 select,.buy{font:inherit;padding:12px 20px;border-radius:999px;margin:0 8px 8px 0}
@@ -24,14 +25,14 @@ select,.buy{font:inherit;padding:12px 20px;border-radius:999px;margin:0 8px 8px 
 .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.thumbs button{width:72px;height:72px;padding:0;border:1px solid #C8CCD1;border-radius:10px;overflow:hidden;background:#fff;cursor:pointer}.thumbs img{width:100%;height:100%;object-fit:cover;border-radius:0}
 main>section{flex-basis:100%}.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin-top:12px}.row a{display:flex;flex-direction:column;gap:6px;color:inherit;text-decoration:none;background:#fff;padding:10px;border-radius:16px}.row img{aspect-ratio:1;object-fit:cover}
 </style></head><body>
-<header><a href="/"><img src="/images/Wlogo.jpg" alt="Wild Coast Gaming"></a></header>
+<header><a href="/"><img src="/images/Wlogo.jpg" alt="Wild Coast Gaming"></a><nav><a href="/">Shop</a><a href="/events.html">Events</a><a href="/calendar.html">Calendar</a><a href="/book.html">Book</a><a href="/visit.html">Visit Us</a></nav></header>
 <main>${body}</main></body></html>`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
 
 const CARD = 'id handle title featuredImage{ url } priceRange{ minVariantPrice{ amount } }';
 
 async function ask(query, variables) {
-  const res = await fetch(`https://${SHOP}/api/2026-04/graphql.json`, {
+  const res = await fetch(`https://${SHOP}/api/${globalThis.SITE_CONFIG.shopApiVersion}/graphql.json`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': TOKEN },
     body: JSON.stringify({ query, variables })

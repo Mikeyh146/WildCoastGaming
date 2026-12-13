@@ -29,7 +29,7 @@ export async function onRequestGet({ request, env }) {
   }
 
   const slots = [];
-  for (let hour = hours.open; hour < hours.close; hour++) {
+  for (let hour = Math.ceil(hours.open); hour < hours.close; hour++) {
     // Skip any start time that would run past closing.
     if (hour + bracket.hours > hours.close) continue;
 

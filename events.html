@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/settings/general.js"></script>
+<script src="/scripts/site.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Discover Wild Coast Gaming — a Pembrokeshire hobby hub for trading card games, tabletop adventures and miniatures.">
@@ -60,11 +62,17 @@ footer{background:var(--ink);color:var(--mist);padding:50px 24px 24px;font-size:
 .when{font-weight:700;color:#d66a27}.event select{font:inherit;padding:10px;margin:14px 8px 0 0}.event .button{border:0;cursor:pointer;margin-top:14px}
 @media(max-width:640px){.event{grid-template-columns:1fr}.event>div{grid-column:1}.event>img{max-height:200px}}
 </style>
+<style>.site-nav{flex-wrap:wrap;gap:6px}.site-nav .nav-links{display:flex!important;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0;padding:0}</style>
 </head>
 <body>
 <nav class="site-nav">
-  <a class="logo-link" href="/"><img class="logo-img" src="/images/Wlogo.jpg" alt="Wild Coast Gaming" onerror="this.replaceWith(document.createTextNode('WILD COAST GAMING'))"></a>
+  <a class="logo-link" href="/"><img class="logo-img" src="/images/Wlogo.jpg" alt="Wild Coast Gaming"></a>
   <ul class="nav-links">
+    <li><a href="/">Shop</a></li>
+    <li><a href="/events.html">Events</a></li>
+    <li><a href="/calendar.html">Calendar</a></li>
+    <li><a href="/book.html">Book</a></li>
+    <li><a href="/visit.html">Visit Us</a></li>
     <li><a href="https://wildcoastgaming-store.myshopify.com/account" id="login-link">Login</a></li>
   </ul>
 </nav>
@@ -86,16 +94,15 @@ footer{background:var(--ink);color:var(--mist);padding:50px 24px 24px;font-size:
 <section class="hero"><h1>Events &amp; game nights</h1><p>Grab your ticket and join us at the table.</p></section>
 <div class="events" id="events" aria-live="polite">Loading events…</div>
 </main>
-<script src="/shop-config.js"></script>
 <script>
 const box = document.getElementById('events');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const price = v => Number(v.price.amount) ? '£' + Number(v.price.amount).toFixed(2) : 'Free';
 
 async function load(){
-  const res = await fetch('https://wildcoastgaming-store.myshopify.com/api/2026-04/graphql.json', {
+  const res = await fetch(`https://${globalThis.SITE_CONFIG.shopDomain}/api/${globalThis.SITE_CONFIG.shopApiVersion}/graphql.json`, {
     method:'POST',
-    headers:{ 'Content-Type':'application/json', 'X-Shopify-Storefront-Access-Token': window.WCG_CONFIG.token },
+    headers:{ 'Content-Type':'application/json', 'X-Shopify-Storefront-Access-Token': globalThis.SITE_CONFIG.storefrontToken },
     body: JSON.stringify({ query: `{ products(first:100, query:"product_type:Event"){ nodes{
       handle title description tags featuredImage{ url }
       variants(first:20){ nodes{ id title availableForSale price{ amount } } } } } }` })

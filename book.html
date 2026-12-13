@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/settings/general.js"></script>
+<script src="/scripts/site.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Book a Table — Wild Coast Gaming</title>
@@ -66,7 +68,7 @@
 
     <div id="form-view">
       <h1>Book a Table</h1>
-      <p class="sub">Pick your game, your time, and we'll hold the table. Table booking is free. Open Tuesday to Saturday, 2pm to 10:30pm (may vary on event days). Under-12s need an adult with them. From 6pm, anyone under 16 needs an adult.</p>
+      <p class="sub">Pick your game, your time, and we'll hold the table. Table booking is free. Open <span data-site="hours">Tuesday to Saturday, 2pm to 10:30pm</span> (may vary on event days). <span data-site="age">Under-12s need an adult with them. From 6pm, anyone under 16 needs an adult.</span></p>
 
       <div class="step">
         <label class="step-label">1. Table type</label>
@@ -113,7 +115,7 @@
         <label class="step-label">5. Choose a time</label>
         <div id="slots"></div>
         <p class="empty-note hidden" id="no-slots">No availability that day — try another date or shorter duration.</p>
-        <p class="closed-note hidden" id="shop-closed">We're closed that day — open Tuesday to Saturday.</p>
+        <p class="closed-note hidden" id="shop-closed">We're closed that day. Please pick another date.</p>
       </div>
 
       <div class="step hidden" id="contact-step">

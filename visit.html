@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/settings/general.js"></script>
+<script src="/scripts/site.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Visit us | Wild Coast Gaming</title>
@@ -60,11 +62,17 @@ footer{background:var(--ink);color:var(--mist);padding:50px 24px 24px;font-size:
 .when{font-weight:700;color:#d66a27}.event select{font:inherit;padding:10px;margin:14px 8px 0 0}.event .button{border:0;cursor:pointer;margin-top:14px}
 @media(max-width:640px){.event{grid-template-columns:1fr}.event>div{grid-column:1}.event>img{max-height:200px}}
 .page{max-width:760px;margin:32px auto;width:calc(100% - 28px)}.page section,.page details{background:#fff;border-radius:16px;padding:20px;margin-bottom:14px}.page h2{font-size:1.05rem}.page summary{font-weight:700;cursor:pointer}.page details p{margin-top:10px}.page a:not(.button){color:var(--ink)}.page iframe{width:100%;height:340px;border:0;border-radius:16px}</style>
+<style>.site-nav{flex-wrap:wrap;gap:6px}.site-nav .nav-links{display:flex!important;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0;padding:0}</style>
 </head>
 <body>
 <nav class="site-nav">
-  <a class="logo-link" href="/"><img class="logo-img" src="/images/Wlogo.jpg" alt="Wild Coast Gaming" onerror="this.replaceWith(document.createTextNode('WILD COAST GAMING'))"></a>
+  <a class="logo-link" href="/"><img class="logo-img" src="/images/Wlogo.jpg" alt="Wild Coast Gaming"></a>
   <ul class="nav-links">
+    <li><a href="/">Shop</a></li>
+    <li><a href="/events.html">Events</a></li>
+    <li><a href="/calendar.html">Calendar</a></li>
+    <li><a href="/book.html">Book</a></li>
+    <li><a href="/visit.html">Visit Us</a></li>
     <li><a href="https://wildcoastgaming-store.myshopify.com/account" id="login-link">Login</a></li>
   </ul>
 </nav>
@@ -84,13 +92,13 @@ footer{background:var(--ink);color:var(--mist);padding:50px 24px 24px;font-size:
 
   <main><section class="hero"><h1>Visit us</h1><p>Find Wild Coast Gaming on Haverfordwest High Street.</p></section>
 <div class="page">
-<section><h2>Address</h2><p>42 High Street, Haverfordwest, Pembrokeshire</p>
+<section><h2>Address</h2><p data-site="address">42 High Street, Haverfordwest, Pembrokeshire</p>
 <p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=42+High+Street+Haverfordwest" target="_blank" rel="noopener">Get directions</a></p></section>
-<section><h2>Opening hours</h2><p>Tuesday to Saturday: 2pm–10:30pm<br>Sunday and Monday: closed</p><p>Times and days may vary, especially on event days, so check our social media.</p></section>
+<section><h2>Opening hours</h2><p><span data-site="hours">Tuesday to Saturday, 2pm to 10:30pm</span></p><p data-site="note">Times and days may vary.</p></section>
 <iframe title="Map showing 42 High Street, Haverfordwest" loading="lazy" src="https://www.google.com/maps?q=42+High+Street+Haverfordwest&amp;output=embed"></iframe>
-<section><h2>Parking</h2><p>Castle Lake car park (paid), directly behind the shop.</p></section>
+<section><h2>Parking</h2><p data-site="parking">Castle Lake car park (paid), directly behind the shop.</p></section>
 <section><h2>Accessibility</h2><p>The shop and a selection of tables are on the ground floor and step-free. The toilets are upstairs, reached by steep stairs.</p></section>
-<section><h2>Age policy</h2><p>Under-12s need an adult with them. From 6pm, anyone under 16 needs an adult.</p></section>
+<section><h2>Age policy</h2><p><span data-site="age">Under-12s need an adult with them. From 6pm, anyone under 16 needs an adult.</span></p></section>
 <section><h2>Get in touch</h2><p><a href="mailto:info@wildcoastgaming.co.uk">info@wildcoastgaming.co.uk</a></p><a class="button" href="/book.html">Book a table</a></section></div></main>
 
 <footer>

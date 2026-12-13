@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/settings/general.js"></script>
+<script src="/scripts/site.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Wild Coast Gaming — Tabletop, Cards &amp; Miniatures, Pembrokeshire</title>
@@ -276,17 +278,21 @@
 <meta property="og:description" content="Tabletop, trading cards and miniatures in Pembrokeshire. Book a table or shop online.">
 <meta property="og:image" content="https://wildcoastgaming.co.uk/images/Wlogo.jpg">
 <meta property="og:type" content="website">
-<script src="/shop-config.js"></script>
+<style>.site-nav{flex-wrap:wrap;gap:6px}.site-nav .nav-links{display:flex!important;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0;padding:0}</style>
+<style>.hero-slide{pointer-events:none}.hero-slide.active{pointer-events:auto}.hero-link{position:relative;z-index:4;margin-top:14px;background:#FF8C42;color:#1a0e05;padding:10px 18px;border-radius:999px;font-weight:700;text-decoration:none}</style>
 </head>
 <body>
 
 <div class="mock-banner" id="demo-banner" style="display:none">Demo mode — sample products shown until the Shopify connection is switched on.</div>
 
 <nav class="site-nav">
-  <a class="logo-link" href="/"><img class="logo-img" src="/images/Wlogo.jpg" alt="Wild Coast Gaming" onerror="this.replaceWith(document.createTextNode('WILD COAST GAMING'))"></a>
+  <a class="logo-link" href="/"><img class="logo-img" src="/images/Wlogo.jpg" alt="Wild Coast Gaming"></a>
   <ul class="nav-links">
+    <li><a href="/">Shop</a></li>
     <li><a href="/events.html">Events</a></li>
     <li><a href="/calendar.html">Calendar</a></li>
+    <li><a href="/book.html">Book</a></li>
+    <li><a href="/visit.html">Visit Us</a></li>
     <li><a href="https://wildcoastgaming-store.myshopify.com/account" id="login-link">Login</a></li>
   </ul>
 </nav>
@@ -305,28 +311,29 @@
   </div>
 </div>
 
-<div class="hero">
-  <div class="hero-slide s1 active">
-    <div class="eyebrow">Trading Card Games</div>
-    <h1>Build Your Deck</h1>
-    <p>Magic, Pokémon, Yu-Gi-Oh! and more — singles, sealed product, and everything to sleeve it up.</p>
-  </div>
-  <div class="hero-slide s2">
-    <div class="eyebrow">Warhammer &amp; Tabletop</div>
-    <h1>Command Your Army</h1>
-    <p>Age of Sigmar and Warhammer 40,000 — models, paint, and the tools to finish them.</p>
-  </div>
-  <div class="hero-slide s3">
-    <div class="eyebrow">RPG &amp; Beyond</div>
-    <h1>Start the Campaign</h1>
-    <p>Rulebooks, dice, and everything your party needs for the next session.</p>
-  </div>
-  <div class="hero-dots">
-    <div class="hero-dot active" data-slide="0"></div>
-    <div class="hero-dot" data-slide="1"></div>
-    <div class="hero-dot" data-slide="2"></div>
-  </div>
-</div>
+<div class="hero" id="hero"></div>
+<script src="/settings/slides.js"></script>
+<script>
+(() => {
+  const hero = document.getElementById('hero'), list = window.HERO_SLIDES || [];
+  const add = (parent, tag, cls, text) => {
+    const el = document.createElement(tag); el.className = cls || ''; if (text) el.textContent = text;
+    parent.appendChild(el); return el;
+  };
+  list.forEach((x, i) => {
+    const slide = add(hero, 'div', 'hero-slide s' + (i % 3 + 1) + (i ? '' : ' active'));
+    if (x.image) slide.style.background = `linear-gradient(rgba(16,38,61,.55),rgba(16,38,61,.7)), url("${encodeURI(x.image)}") center/cover`;
+    if (x.eyebrow) add(slide, 'div', 'eyebrow', x.eyebrow);
+    if (x.title) add(slide, 'h1', '', x.title);
+    if (x.text) add(slide, 'p', '', x.text);
+    if (x.link) add(slide, 'a', 'hero-link', 'Find out more').href = x.link;
+  });
+  if (list.length > 1) {
+    const dots = add(hero, 'div', 'hero-dots');
+    list.forEach((x, i) => add(dots, 'div', 'hero-dot' + (i ? '' : ' active')).dataset.slide = i);
+  }
+})();
+</script>
 
 
 
@@ -431,7 +438,7 @@ function showSlide(i){
   slideIndex = i;
 }
 dots.forEach(d => d.addEventListener('click', () => showSlide(parseInt(d.dataset.slide, 10))));
-setInterval(() => showSlide((slideIndex + 1) % slides.length), 4500);
+if (slides.length > 1) setInterval(() => showSlide((slideIndex + 1) % slides.length), 4500);
 
 /* ---------------- icons ---------------- */
 const ICONS = {
@@ -442,9 +449,9 @@ const ICONS = {
 };
 
 /* ---------------- Shopify connection ---------------- */
-const SHOPIFY_DOMAIN = 'wildcoastgaming-store.myshopify.com';
-const SHOPIFY_TOKEN  = (window.WCG_CONFIG && window.WCG_CONFIG.token) || '';  // set in shop-config.js
-const SHOPIFY_API_VERSION = '2026-04'; // Shopify retires versions yearly, so bump this occasionally
+const SHOPIFY_DOMAIN = globalThis.SITE_CONFIG.shopDomain;
+const SHOPIFY_TOKEN  = globalThis.SITE_CONFIG.storefrontToken; // set in settings/general.js
+const SHOPIFY_API_VERSION = globalThis.SITE_CONFIG.shopApiVersion;
 const LIVE = !!SHOPIFY_TOKEN;
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
