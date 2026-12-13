@@ -280,6 +280,12 @@
 <meta property="og:type" content="website">
 <style>.site-nav{flex-wrap:wrap;gap:6px}.site-nav .nav-links{display:flex!important;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0;padding:0}</style>
 <style>.hero-slide{pointer-events:none}.hero-slide.active{pointer-events:auto}.hero-link{position:relative;z-index:4;margin-top:14px;background:#FF8C42;color:#1a0e05;padding:10px 18px;border-radius:999px;font-weight:700;text-decoration:none}</style>
+<style>
+.preorder{display:flex;align-items:center;gap:14px;max-width:420px;margin:24px auto;padding:10px 14px;background:#10263D;color:#F5F4F0;border-radius:14px;text-decoration:none}
+.preorder[hidden]{display:none}.preorder img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.preorder span{display:flex;flex-direction:column;min-width:0}.preorder small{color:#FF8C42;font-weight:700;text-transform:uppercase}
+@media(max-width:480px){.preorder{margin:20px 12px}}
+</style>
 </head>
 <body>
 
@@ -368,6 +374,8 @@
   </div>
 </div>
 
+<a class="preorder" id="preorder" hidden></a>
+
 <footer>
   <div class="footer-inner">
     <div class="footer-col">
@@ -425,18 +433,58 @@
 
 <script>
 /* ---------------- hero carousel ---------------- */
-const slides = document.querySelectorAll('.hero-slide');
-const dots = document.querySelectorAll('.hero-dot');
+const slides = () => document.querySelectorAll('.hero-slide');
+const dots = () => document.querySelectorAll('.hero-dot');
 let slideIndex = 0;
 function showSlide(i){
-  slides.forEach(s => s.classList.remove('active'));
-  dots.forEach(d => d.classList.remove('active'));
-  slides[i].classList.add('active');
-  dots[i].classList.add('active');
+  slides().forEach((s, n) => s.classList.toggle('active', n === i));
+  dots().forEach((d, n) => d.classList.toggle('active', n === i));
   slideIndex = i;
 }
-dots.forEach(d => d.addEventListener('click', () => showSlide(parseInt(d.dataset.slide, 10))));
-if (slides.length > 1) setInterval(() => showSlide((slideIndex + 1) % slides.length), 4500);
+document.getElementById('hero').addEventListener('click', e => { if (e.target.dataset.slide) showSlide(+e.target.dataset.slide); });
+setInterval(() => { if (slides().length > 1) showSlide((slideIndex + 1) % slides().length); }, 4500);
+
+// Adds the next three upcoming events to the carousel
+function addEventSlides(products){
+  const today = new Date().toLocaleDateString('en-CA', { timeZone:'Europe/London' });
+  const upcoming = products.filter(p => p.type === 'Event')
+    .map(p => ({ ...p, date: ((p.tags || []).find(t => /^date:\\d{4}-\\d{2}-\\d{2}$/i.test(t)) || '').slice(5) }))
+    .filter(p => p.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
+  if (!upcoming.length) return;
+  const hero = document.getElementById('hero');
+  let bar = hero.querySelector('.hero-dots');
+  if (!bar) { bar = document.createElement('div'); bar.className = 'hero-dots'; hero.appendChild(bar); }
+  upcoming.forEach(p => {
+    const slide = document.createElement('div');
+    slide.className = 'hero-slide s2' + (slides().length ? '' : ' active');
+    if (p.image) slide.style.background = `linear-gradient(rgba(16,38,61,.6),rgba(16,38,61,.75)), url("${p.image}") center/cover`;
+    const when = new Date(p.date + 'T12:00:00').toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long' });
+    slide.innerHTML = `<div class="eyebrow">${esc(when)}</div><h1>${esc(p.name)}</h1><a class="hero-link" href="/events/${encodeURIComponent(p.handle)}">View event</a>`;
+    hero.insertBefore(slide, bar);
+  });
+  while (bar.children.length < slides().length) {
+    const dot = document.createElement('div');
+    dot.dataset.slide = bar.children.length;
+    dot.className = 'hero-dot' + (bar.children.length === slideIndex ? ' active' : '');
+    bar.appendChild(dot);
+  }
+}
+
+// Small rotating strip for products tagged "preorder"
+function showPreorders(products){
+  const list = products.filter(p => p.type !== 'Event' && (p.tags || []).some(t => /^pre-?order$/i.test(t)));
+  if (!list.length) return;
+  const box = document.getElementById('preorder');
+  let n = 0;
+  const show = () => {
+    const p = list[n++ % list.length];
+    box.href = '/products/' + encodeURIComponent(p.handle);
+    box.innerHTML = `${p.image ? `<img src="${esc(p.image)}" alt="">` : ''}<span><small>Pre-order now</small><b>${esc(p.name)}</b>£${Number(p.price).toFixed(2)}</span>`;
+  };
+  show();
+  box.hidden = false;
+  if (list.length > 1) setInterval(show, 4000);
+}
 
 /* ---------------- icons ---------------- */
 const ICONS = {
@@ -1014,7 +1062,10 @@ async function loadCatalogue(){
   const grid = document.getElementById('product-grid');
   grid.innerHTML = '<div class="products-sub">Loading products…</div>';
   try {
-    allProducts = (await getProducts()).filter(p => p.type !== 'Event'); // tickets live on /events.html
+    const everything = await getProducts();
+    addEventSlides(everything);
+    showPreorders(everything);
+    allProducts = everything.filter(p => p.type !== 'Event'); // tickets live on /events.html
     catalogueLoaded = true;
     renderTagFilters();
     renderProducts();

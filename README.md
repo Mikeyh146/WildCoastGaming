@@ -54,6 +54,10 @@ Purple is TCG, red is wargaming, orange is other.
 - **One-off dates** in `settings/club-nights.js`: add `type: 'tcg'` or `type: 'wargaming'`.
 - **Weekly game nights** have no dot, but show when you tap the day.
 
+## Automatic homepage items
+- The next three ticketed events appear in the carousel.
+- Tag a product `preorder` in Shopify to show it in the small pre-order strip. Remove the tag on release.
+
 ## Homepage carousel: `settings/slides.js`
 1. Upload your picture to the `images` folder (wide, about 1600 × 700, under 500KB).
 2. Copy a slide block and change it:
