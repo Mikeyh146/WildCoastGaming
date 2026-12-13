@@ -448,7 +448,7 @@ setInterval(() => { if (slides().length > 1) showSlide((slideIndex + 1) % slides
 function addEventSlides(products){
   const today = new Date().toLocaleDateString('en-CA', { timeZone:'Europe/London' });
   const upcoming = products.filter(p => p.type === 'Event')
-    .map(p => ({ ...p, date: ((p.tags || []).find(t => /^date:\\d{4}-\\d{2}-\\d{2}$/i.test(t)) || '').slice(5) }))
+    .map(p => ({ ...p, date: ((p.tags || []).find(t => /^date:\d{4}-\d{2}-\d{2}$/i.test(t)) || '').slice(5) }))
     .filter(p => p.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
   if (!upcoming.length) return;
   const hero = document.getElementById('hero');
