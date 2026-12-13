@@ -63,20 +63,14 @@ footer{background:var(--ink);color:var(--mist);padding:50px 24px 24px;font-size:
 .bar button{font:700 1.2rem sans-serif;border:0;border-radius:50%;width:40px;height:40px;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0}.grid b{text-align:center;font-size:.75rem}
 .day{min-height:66px;border:1px solid var(--mist);border-radius:10px;background:#fff;font:inherit;color:var(--ink);cursor:pointer}
-.day small{display:block;font-size:.65rem;overflow-wrap:anywhere}.day.shut{background:#e4e4e2;color:#6b7480}.day.has{border:2px solid var(--orange)}.day[aria-pressed=true]{background:var(--ink);color:#fff}
+.day small{display:block;font-size:.65rem}.day.shut{background:#e4e4e2;color:#6b7480}.day.has{border:2px solid var(--orange)}.day[aria-pressed=true]{background:var(--ink);color:#fff}
 #info{background:#fff;border-radius:16px;padding:20px}
 </style>
-<style>.site-nav{flex-wrap:wrap;gap:6px}.site-nav .nav-links{display:flex!important;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0;padding:0}</style>
 </head>
 <body>
 <nav class="site-nav">
-  <a class="logo-link" href="/"><img class="logo-img" src="/images/Wlogo.jpg" alt="Wild Coast Gaming"></a>
+  <a class="logo-link" href="/"><img class="logo-img" src="/images/Wlogo.jpg" alt="Wild Coast Gaming" onerror="this.replaceWith(document.createTextNode('WILD COAST GAMING'))"></a>
   <ul class="nav-links">
-    <li><a href="/">Shop</a></li>
-    <li><a href="/events.html">Events</a></li>
-    <li><a href="/calendar.html">Calendar</a></li>
-    <li><a href="/book.html">Book</a></li>
-    <li><a href="/visit.html">Visit Us</a></li>
     <li><a href="https://wildcoastgaming-store.myshopify.com/account" id="login-link">Login</a></li>
   </ul>
 </nav>
@@ -98,8 +92,6 @@ footer{background:var(--ink);color:var(--mist);padding:50px 24px 24px;font-size:
 <div class="cal"><div class="bar"><button id="prev" aria-label="Previous month">‹</button><h2 id="month"></h2><button id="next" aria-label="Next month">›</button></div>
 <div class="grid" id="grid"></div><div id="info" aria-live="polite">Choose a day.</div></div></main>
 <script src="/shop-config.js"></script>
-<script src="/calendar-notes.js"></script>
-<script src="/tables-held.js"></script>
 <script>
 const OPEN_DAYS = [2,3,4,5,6]; // Sunday = 0. Keep in step with OPENING_HOURS in functions/_shared.js
 const HOURS = '2pm–10:30pm (may vary on event days)';
@@ -109,22 +101,14 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const today = iso(new Date());
 let events = [], month = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
-function notesFor(key){
-  const n = window.CALENDAR_NOTES || {}, day = new Date(key + 'T12:00:00').getDay();
-  return [...(n.skip || []).includes(key) ? [] : (n.weekly || []).filter(x => x.day === day),
-          ...(n.once || []).filter(x => x.date === key)];
-}
-
 function show(key, btn){
   document.querySelectorAll('.day').forEach(b => b.setAttribute('aria-pressed', b === btn));
   const d = new Date(key + 'T12:00:00'), open = OPEN_DAYS.includes(d.getDay());
   const list = events.filter(e => e.date === key);
   $('info').innerHTML = `<h2>${d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</h2>
     <p>${open ? 'Open ' + HOURS : 'Closed'}</p>
-    ${notesFor(key).map(x => `<p><strong>${esc(x.title)}</strong>${x.time ? ' from ' + esc(x.time) : ''}</p>`).join('')}
     ${list.map(e => `<p><strong>${esc(e.title)}</strong> <a href="/events.html">Details and tickets</a></p>`).join('')}
-    ${open && TABLES_HELD[key] ? '<p>Some or all tables are reserved for an event.</p>' : ''}
-    ${open && key >= today && TABLES_HELD[key] !== 'all' ? `<a class="button" href="/book.html?date=${key}">Book a table</a>` : ''}`;
+    ${open && key >= today ? `<a class="button" href="/book.html?date=${key}">Book a table</a>` : ''}`;
 }
 function draw(){
   $('month').textContent = month.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
@@ -133,10 +117,10 @@ function draw(){
   const days = new Date(month.getFullYear(), month.getMonth()+1, 0).getDate();
   for (let n = 1; n <= days; n++){
     const d = new Date(month.getFullYear(), month.getMonth(), n), key = iso(d);
-    const open = OPEN_DAYS.includes(d.getDay()), count = events.filter(e => e.date === key).length, notes = notesFor(key);
+    const open = OPEN_DAYS.includes(d.getDay()), count = events.filter(e => e.date === key).length;
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'day' + (open ? '' : ' shut') + (count || notes.length ? ' has' : '');
-    b.innerHTML = `${n}<small>${count + notes.length > 1 ? (count + notes.length) + ' events' : notes.length ? esc(notes[0].title) : count ? 'Event' : open ? 'Open' : 'Closed'}</small>`;
+    b.type = 'button'; b.className = 'day' + (open ? '' : ' shut') + (count ? ' has' : '');
+    b.innerHTML = `${n}<small>${count ? (count > 1 ? count + ' events' : 'Event') : open ? 'Open' : 'Closed'}</small>`;
     b.onclick = () => show(key, b);
     g.appendChild(b);
   }

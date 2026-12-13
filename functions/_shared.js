@@ -1,4 +1,3 @@
-import '../tables-held.js';
 // Shared constants + helpers for the booking API.
 // Files/folders starting with "_" are not routed by Cloudflare Pages
 // Functions, so this is safe to import from the actual route handlers.
@@ -92,7 +91,7 @@ export async function tryAllocate(db, date, startTime, endTime, serviceKey, part
   const available = {};
   for (const size of order) {
     const used = await tablesInUse(db, date, size, startTime, endTime, excludeBookingId);
-    available[size] = CAPACITY[size] - used - globalThis.tablesHeld(date, size, startTime, endTime);
+    available[size] = CAPACITY[size] - used;
   }
 
   let remaining = needed;
