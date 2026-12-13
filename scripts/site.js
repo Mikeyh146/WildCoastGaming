@@ -76,3 +76,24 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
   document.addEventListener('click', e => closeOthers(e.target));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOthers(null); });
 });
+
+// ---- Product search box in the top bar ----
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => {
+  const nav = document.querySelector('.site-nav');
+  if (!nav || !nav.querySelector('a[href="/events.html"]')) return;
+  nav.insertAdjacentHTML('beforeend', '<form class="site-search" action="/" role="search"><input type="search" name="q" placeholder="Search products" aria-label="Search products"><button>Search</button></form>');
+  document.head.insertAdjacentHTML('beforeend', `<style>
+    .site-nav{flex-wrap:wrap}
+    .site-search{flex-basis:100%;display:flex;gap:6px;max-width:520px;margin:4px auto 0}
+    .site-search input{flex:1;min-width:0;font-size:16px;padding:8px 14px;border:1px solid #C8CCD1;border-radius:999px}
+    .site-search button{border:0;border-radius:999px;padding:8px 16px;background:#FF8C42;font-weight:700;cursor:pointer}
+  </style>`);
+  const form = nav.querySelector('.site-search'), input = form.q;
+  input.value = new URLSearchParams(location.search).get('q') || '';
+  if (typeof searchProducts !== 'function') return; // other pages: go to the homepage
+  input.addEventListener('input', () => searchProducts(input.value));
+  form.addEventListener('submit', e => {
+    e.preventDefault(); searchProducts(input.value); input.blur();
+    document.querySelector('.products-section').scrollIntoView({ behavior: 'smooth' });
+  });
+});
