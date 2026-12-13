@@ -120,10 +120,9 @@ async function load(){
     const when = new Date(e.date + 'T12:00:00').toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
     return `<article class="event">
       ${e.featuredImage ? `<img src="${esc(e.featuredImage.url)}" alt="">` : ''}
-      <div><h2>${esc(e.title)}</h2><p class="when">${when}</p><p>${esc(e.description)}</p>
-      ${open.length ? `<form action="/"><select name="add" aria-label="Ticket type">${open.map(v =>
-        `<option value="${esc(v.id)}">${v.title === 'Default Title' ? 'Ticket' : esc(v.title)}: ${price(v)}</option>`).join('')}</select>
-        <button class="button">Buy ticket</button></form>` : '<p><strong>Sold out</strong></p>'}
+      <div><h2>${esc(e.title)}</h2><p class="when">${when}</p>
+      <p>${open.length ? 'Tickets: ' + price(open.reduce((a,b) => Number(a.price.amount) <= Number(b.price.amount) ? a : b)) + (open.length > 1 ? ' and up' : '') : '<strong>Sold out</strong>'}</p>
+      <a class="button" href="/events/${encodeURIComponent(e.handle)}">View event</a>
       </div></article>`;
   }).join('');
 }

@@ -48,7 +48,7 @@ const row = (heading, items) => items.length ? `<section><h2>${heading}</h2><div
 
 export async function onRequestGet({ params }) {
   const query = `query($handle:String!){ product(handle:$handle){
-    id title description descriptionHtml featuredImage{ url altText } images(first:12){ nodes{ url altText } }
+    id title productType tags description descriptionHtml featuredImage{ url altText } images(first:12){ nodes{ url altText } }
     variants(first:100){ nodes{ id title availableForSale price{ amount } } } } }`;
   let p;
   try {
@@ -58,9 +58,14 @@ export async function onRequestGet({ params }) {
   }
   if (!p) return page('Product not found', '<p>Product not found. <a href="/">Back to the shop</a></p>', '', '', 404);
 
+  const isEvent = p.productType === 'Event';
+  const date = (p.tags.find(t => /^date:\d{4}-\d{2}-\d{2}$/i.test(t)) || '').slice(5);
+  const when = isEvent && date ? new Date(date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' }) : '';
+  const back = isEvent ? '<a href="/events.html">← Back to events</a>' : '<a href="/">← Back to the shop</a>';
+
   // Recommendations are optional: the page still loads if they fail.
   let together = [], similar = [];
-  try {
+  if (!isEvent) try {
     const r = await ask(`query($id:ID!){
       together: productRecommendations(productId:$id, intent:COMPLEMENTARY){ ${CARD} }
       similar: productRecommendations(productId:$id, intent:RELATED){ ${CARD} } }`, { id: p.id });
@@ -71,20 +76,21 @@ export async function onRequestGet({ params }) {
   const variants = p.variants.nodes;
   const inStock = variants.filter(v => v.availableForSale);
   const img = p.featuredImage;
-  const buy = inStock.length
+  const past = p.productType === 'Event' && p.tags.some(t => /^date:/i.test(t) && t.slice(5) < new Date().toLocaleDateString('en-CA', { timeZone:'Europe/London' }));
+  const buy = past ? '<p><strong>This event has passed.</strong></p>' : inStock.length
     ? `<form action="/" method="get">
         ${variants.length > 1
           ? `<select name="add" aria-label="Option">${inStock.map(v => `<option value="${esc(v.id)}">${esc(v.title)} — ${gbp(v.price.amount)}</option>`).join('')}</select>`
           : `<input type="hidden" name="add" value="${esc(inStock[0].id)}">`}
-        <button class="buy">Add to basket</button></form>`
+        <button class="buy">${p.productType === 'Event' ? 'Buy ticket' : 'Add to basket'}</button></form>`
     : '<p><strong>Sold out</strong></p>';
 
   return page(p.title, `
     <div>${img ? `<img id="main-image" src="${esc(img.url)}" alt="${esc(img.altText || p.title)}">` : ''}
     ${p.images.nodes.length > 1 ? `<div class="thumbs">${p.images.nodes.map((i, n) => `<button type="button" aria-label="Show image ${n + 1}" data-src="${esc(i.url)}"><img src="${esc(i.url)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>
-    <div><h1>${esc(p.title)}</h1>
+    <div><h1>${esc(p.title)}</h1>${when ? `<p><strong>${when}</strong></p>` : ''}
     <p><strong>${gbp((inStock[0] || variants[0]).price.amount)}</strong></p>
-    ${buy}${p.descriptionHtml}<p><a href="/">← Back to the shop</a></p></div>
+    ${buy}${p.descriptionHtml}<p>${back}</p></div>
     ${row('Often bought together', together)}${row('You might also like', similar)}
     <script>document.querySelectorAll('.thumbs button').forEach(b => b.onclick = () => { document.getElementById('main-image').src = b.dataset.src; });</script>`,
     p.description, img?.url);

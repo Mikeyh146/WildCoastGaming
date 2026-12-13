@@ -69,6 +69,23 @@ footer{background:var(--ink);color:var(--mist);padding:50px 24px 24px;font-size:
 #info{background:#fff;border-radius:16px;padding:20px}
 </style>
 <style>.site-nav{flex-wrap:wrap;gap:6px}.site-nav .nav-links{display:flex!important;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0;padding:0}</style>
+<style>
+.key{display:none;font-size:.75rem;margin-bottom:10px}
+@media(max-width:600px){
+  .hero{padding:28px 16px}
+  .cal{margin:16px auto;width:calc(100% - 16px)}
+  #month{font-size:1.05rem;margin:0}
+  .grid{gap:3px}
+  .day{min-height:0;aspect-ratio:1;border-radius:8px;position:relative;font-size:.95rem;padding:0 0 6px}
+  .day small{display:none}
+  .day.has{border-width:1px}
+  .day.has::after{content:'';position:absolute;bottom:5px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:50%;background:#FF8C42}
+  .key{display:block}
+  #info{padding:16px}
+  #info h2{font-size:1rem}
+  #info .button{display:block;text-align:center}
+}
+</style>
 </head>
 <body>
 <nav class="site-nav">
@@ -98,7 +115,7 @@ footer{background:var(--ink);color:var(--mist);padding:50px 24px 24px;font-size:
 
   <main><section class="hero"><h1>What’s on</h1><p>Pick a day to see opening times and events, then book a free table.</p></section>
 <div class="cal"><div class="bar"><button id="prev" aria-label="Previous month">‹</button><h2 id="month"></h2><button id="next" aria-label="Next month">›</button></div>
-<div class="grid" id="grid"></div><div id="info" aria-live="polite">Choose a day.</div></div></main>
+<div class="grid" id="grid"></div><p class="key">Orange dot: something on. Grey: closed.</p><div id="info" aria-live="polite">Choose a day.</div></div></main>
 <script src="/settings/club-nights.js"></script>
 <script src="/settings/tables-held.js"></script>
 <script>
@@ -121,7 +138,7 @@ function show(key, btn){
   $('info').innerHTML = `<h2>${d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</h2>
     <p>${open ? 'Open ' + SITE.hoursText(key) + ' (may vary on event days)' : 'Closed'}</p>
     ${notesFor(key).map(x => `<p><strong>${esc(x.title)}</strong>${x.time ? ' from ' + esc(x.time) : ''}</p>`).join('')}
-    ${list.map(e => `<p><strong>${esc(e.title)}</strong> <a href="/events.html">Details and tickets</a></p>`).join('')}
+    ${list.map(e => `<p><strong>${esc(e.title)}</strong> <a href="/events/${encodeURIComponent(e.handle)}">Details and tickets</a></p>`).join('')}
     ${open && TABLES_HELD[key] ? '<p>Some or all tables are reserved for an event.</p>' : ''}
     ${open && key >= today && TABLES_HELD[key] !== 'all' ? `<a class="button" href="/book.html?date=${key}">Book a table</a>` : ''}`;
 }
@@ -143,13 +160,16 @@ function draw(){
 $('prev').onclick = () => { month.setMonth(month.getMonth()-1); draw(); };
 $('next').onclick = () => { month.setMonth(month.getMonth()+1); draw(); };
 draw();
+const showToday = () => show(today, [...document.querySelectorAll('.day')][new Date().getDate() - 1]);
+showToday();
 fetch(`https://${globalThis.SITE_CONFIG.shopDomain}/api/${globalThis.SITE_CONFIG.shopApiVersion}/graphql.json`, {
   method:'POST',
   headers:{ 'Content-Type':'application/json', 'X-Shopify-Storefront-Access-Token': globalThis.SITE_CONFIG.storefrontToken },
-  body: JSON.stringify({ query: '{ products(first:100, query:"product_type:Event"){ nodes{ title tags } } }' })
+  body: JSON.stringify({ query: '{ products(first:100, query:"product_type:Event"){ nodes{ handle title tags } } }' })
 }).then(r => r.json()).then(j => {
-  events = j.data.products.nodes.map(e => ({ title:e.title, date:(e.tags.find(t => /^date:\d{4}-\d{2}-\d{2}$/i.test(t)) || '').slice(5) }));
+  events = j.data.products.nodes.map(e => ({ handle:e.handle, title:e.title, date:(e.tags.find(t => /^date:\d{4}-\d{2}-\d{2}$/i.test(t)) || '').slice(5) }));
   draw();
+  if (month.getMonth() === new Date().getMonth() && month.getFullYear() === new Date().getFullYear()) showToday();
 }).catch(() => { $('info').textContent = 'Couldn’t load events. Opening days are still shown.'; });
 </script>
 <footer>
