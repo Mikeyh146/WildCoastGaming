@@ -29,7 +29,24 @@ It appears on Events and Calendar, and disappears after its date.
 - **One date:** `{ date: '2027-01-16', title: 'Painting Night', time: '5pm' },` under `once`
 - **Cancel weekly nights:** `'2026-12-24',` under `skip`
 
-A line starting with `//` is switched off. These notes do not reserve tables.
+A line starting with `//` is switched off. These notes do not reserve tables. To keep tables back, see below.
+
+## Holding tables for events: `tables-held.js`
+There are **6 large** tables (Warhammer, D&D) and **7 small** (cards, casual, D&D).
+Add a line inside `TABLES_HELD`, without `//` at the start:
+
+```js
+'2027-01-16': 'all',                                               // everything, all day
+'2027-01-22': { large: 4, small: 0 },                              // 4 large, all day
+'2027-01-29': { large: 0, small: 5, from: '18:00', to: '22:30' },  // 5 small, evening
+```
+
+- Use 24-hour times in quotes. A mistyped number holds every table.
+- Each date can appear only once. A second line for the same date replaces the first.
+- Club nights need a line for each date you want tables kept.
+- Holding tables does **not** cancel existing bookings. Check the staff page and contact anyone affected.
+- Holds also stop staff moving bookings onto held tables.
+- After saving, check the booking form offers what you expect. Remove old dates when convenient.
 
 ## Homepage carousel: `hero-slides.js`
 1. Upload your picture to the `images` folder (wide, about 1600 × 700, under 500KB).

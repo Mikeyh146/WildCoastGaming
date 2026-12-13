@@ -99,6 +99,7 @@ footer{background:var(--ink);color:var(--mist);padding:50px 24px 24px;font-size:
 <div class="grid" id="grid"></div><div id="info" aria-live="polite">Choose a day.</div></div></main>
 <script src="/shop-config.js"></script>
 <script src="/calendar-notes.js"></script>
+<script src="/tables-held.js"></script>
 <script>
 const OPEN_DAYS = [2,3,4,5,6]; // Sunday = 0. Keep in step with OPENING_HOURS in functions/_shared.js
 const HOURS = '2pm–10:30pm (may vary on event days)';
@@ -122,7 +123,8 @@ function show(key, btn){
     <p>${open ? 'Open ' + HOURS : 'Closed'}</p>
     ${notesFor(key).map(x => `<p><strong>${esc(x.title)}</strong>${x.time ? ' from ' + esc(x.time) : ''}</p>`).join('')}
     ${list.map(e => `<p><strong>${esc(e.title)}</strong> <a href="/events.html">Details and tickets</a></p>`).join('')}
-    ${open && key >= today ? `<a class="button" href="/book.html?date=${key}">Book a table</a>` : ''}`;
+    ${open && TABLES_HELD[key] ? '<p>Some or all tables are reserved for an event.</p>' : ''}
+    ${open && key >= today && TABLES_HELD[key] !== 'all' ? `<a class="button" href="/book.html?date=${key}">Book a table</a>` : ''}`;
 }
 function draw(){
   $('month').textContent = month.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
