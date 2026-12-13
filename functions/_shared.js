@@ -6,9 +6,9 @@ export const CAPACITY = { large: 6, small: 7 };
 export const PARTY_PER_TABLE = 6;
 
 export const OPENING_HOURS = {
-  0: { open: 10, close: 22 }, 1: null, 2: null,
-  3: { open: 10, close: 22 }, 4: { open: 10, close: 22 },
-  5: { open: 10, close: 22 }, 6: { open: 10, close: 22 },
+  0: null, 1: null,
+  2: { open: 14, close: 22.5 }, 3: { open: 14, close: 22.5 }, 4: { open: 14, close: 22.5 },
+  5: { open: 14, close: 22.5 }, 6: { open: 14, close: 22.5 },
 };
 
 export function getOpeningHoursFor(dateStr) {
@@ -19,9 +19,7 @@ export function getOpeningHoursFor(dateStr) {
 
 export const DURATION_BRACKETS = {
   '3.5': { hours: 3.5, label: 'Up to 3.5 hours', pricePerPerson: 0 },
-  '7.5': { hours: 7.5, label: '5–7.5 hours',      pricePerPerson: 0 },
-  '10':  { hours: 10,  label: '7.5–10 hours',     pricePerPerson: 0 },
-  '12':  { hours: 12,  label: '10–12 hours',      pricePerPerson: 0 },
+  '7.5': { hours: 7.5, label: 'Up to 7.5 hours',      pricePerPerson: 0 },
 };
 
 export const GAME_SYSTEMS = {

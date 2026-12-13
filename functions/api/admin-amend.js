@@ -26,7 +26,7 @@ export async function onRequestPost({ request, env }) {
   if (!bracket) return jsonResponse({ error: 'Invalid duration' }, 400);
 
   const hours = getOpeningHoursFor(date);
-  if (!hours) return jsonResponse({ error: "That day we're closed (Wed–Sun only)." }, 400);
+  if (!hours) return jsonResponse({ error: "That day we're closed (Tue–Sat only)." }, 400);
 
   const [startHour] = startTime.split(':').map(Number);
   if (startHour < hours.open || startHour + bracket.hours > hours.close) {

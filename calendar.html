@@ -93,8 +93,8 @@ footer{background:var(--ink);color:var(--mist);padding:50px 24px 24px;font-size:
 <div class="grid" id="grid"></div><div id="info" aria-live="polite">Choose a day.</div></div></main>
 <script src="/shop-config.js"></script>
 <script>
-const OPEN_DAYS = [0,3,4,5,6]; // Sunday = 0. Keep in step with OPENING_HOURS in functions/_shared.js
-const HOURS = '10am–10pm';
+const OPEN_DAYS = [2,3,4,5,6]; // Sunday = 0. Keep in step with OPENING_HOURS in functions/_shared.js
+const HOURS = '2pm–10:30pm (may vary on event days)';
 const $ = id => document.getElementById(id);
 const iso = d => d.toLocaleDateString('en-CA');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -146,9 +146,10 @@ fetch('https://wildcoastgaming-store.myshopify.com/api/2026-04/graphql.json', {
     <div class="footer-col">
       <h3>About</h3>
       <a href="/ourstory.html">Our Story</a>
-      <a href="/#book" class="open-book-link">Book a Table</a>
+      <a href="/book.html">Book a Table</a>
       <a href="/events.html">Events &amp; Game Nights</a>
-      <a href="#">Careers</a>
+      <a href="/visit.html">Visit Us</a>
+      <a href="/faq.html">FAQ</a>
     </div>
     <div class="footer-col">
       <h3>Contact Us</h3>
@@ -164,7 +165,7 @@ fetch('https://wildcoastgaming-store.myshopify.com/api/2026-04/graphql.json', {
       <a href="/admin.html">Staff login</a>
     </div>
   </div>
-  <div class="footer-bottom">&copy; 2026 Wild Coast Gaming &bull; Pembrokeshire, Wales</div>
+  <div class="footer-bottom">&copy; 2026 Wild Coast Gaming Ltd &bull; Registered in England and Wales, no. 17349620 &bull; Registered office: 58 Furzy Park, Haverfordwest, SA61 1HQ</div>
 </footer>
 </body>
 </html>
