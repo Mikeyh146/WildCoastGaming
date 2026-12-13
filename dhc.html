@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/settings/general.js"></script>
+<script src="/scripts/site.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Commander Deck Reviewer — Wild Coast Gaming</title>
@@ -541,8 +543,8 @@ $('analyse').addEventListener('click',analyseDeck);
 
 // Supabase email/password account and personal deck library.
 // The publishable key is designed for browser use; RLS remains essential.
-const SUPABASE_URL='https://fdtpeojeykmhdawfkbug.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_FAVsFAXNmFJWpsf917tetQ_rcPn9qvw';
+const SUPABASE_URL=globalThis.SITE_CONFIG.supabaseUrl;
+const SUPABASE_PUBLISHABLE_KEY=globalThis.SITE_CONFIG.supabaseKey;
 function makeReportSectionsCollapsible(){
   const sections=[...$('results').querySelectorAll('section.report-section')];
   sections.forEach((section,index)=>{

@@ -23,7 +23,7 @@ Add a product with:
 
 It appears on Events and Calendar, and disappears after its date.
 
-## Club nights with no tickets: `calendar-notes.js`
+## Club nights with no tickets: `settings/club-nights.js`
 - **Every week:** `{ day: 3, title: 'MTG Commander Night', time: '6pm' },` under `weekly`
   (2 Tuesday, 3 Wednesday, 4 Thursday, 5 Friday, 6 Saturday)
 - **One date:** `{ date: '2027-01-16', title: 'Painting Night', time: '5pm' },` under `once`
@@ -31,8 +31,8 @@ It appears on Events and Calendar, and disappears after its date.
 
 A line starting with `//` is switched off. These notes do not reserve tables. To keep tables back, see below.
 
-## Holding tables for events: `tables-held.js`
-There are **6 large** tables (Warhammer, D&D) and **7 small** (cards, casual, D&D).
+## Holding tables for events: `settings/tables-held.js`
+Table numbers are set in `settings/general.js` (large: Warhammer, D&D; small: cards, casual, D&D).
 Add a line inside `TABLES_HELD`, without `//` at the start:
 
 ```js
@@ -48,7 +48,7 @@ Add a line inside `TABLES_HELD`, without `//` at the start:
 - Holds also stop staff moving bookings onto held tables.
 - After saving, check the booking form offers what you expect. Remove old dates when convenient.
 
-## Homepage carousel: `hero-slides.js`
+## Homepage carousel: `settings/slides.js`
 1. Upload your picture to the `images` folder (wide, about 1600 × 700, under 500KB).
 2. Copy a slide block and change it:
 
@@ -72,16 +72,11 @@ Add or edit products in Shopify. Product pages are created automatically.
 ## Table bookings
 Staff sign in at `/admin.html` to see bookings. "Set out terrain" shows which tables need it.
 
-## Changing opening hours
-Update **all** of these:
-| File | What to change |
-|---|---|
-| `functions/_shared.js` | `OPENING_HOURS` (controls bookable times; 22.5 means 10:30pm) |
-| `calendar.html` | `OPEN_DAYS` and `HOURS` |
-| `visit.html`, `faq.html`, `book.html` | the written hours |
-| `functions/api/book.js`, `manage-booking.js`, `admin-amend.js`, and `book.html` | the "closed" messages naming open days |
-
-A one-off change of hours does **not** update bookings automatically. Check the staff page and contact affected customers.
+## Opening hours and contact details: `settings/general.js`
+Change hours, one-off dates (`specialDates`), age rules, parking, shop address, email and social links here.
+The website and booking times follow. Use the 24-hour clock in quotes, such as `'14:00'`, or `null` for closed.
+Changing hours does not cancel existing bookings, so check the staff page.
+Booking confirmation emails, the Visit Us map and policy wording may still need editing separately.
 
 ## Other pages
 | Page | File |
@@ -95,3 +90,11 @@ Change the "Last updated" date when you edit a policy.
 
 ## Important
 Never put passwords or private keys in these files.
+
+## Folders
+- `settings`: everything you edit regularly
+- top level: web pages (don’t move them, or links break)
+- `images`, `functions` (booking and staff code), `scripts` (shared code)
+- `database`: table layout, incomplete, so don’t rebuild the live database from it
+
+Passwords and secret keys belong in Cloudflare’s settings, never in these files.

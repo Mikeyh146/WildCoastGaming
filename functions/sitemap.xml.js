@@ -1,7 +1,8 @@
+import '../settings/general.js';
 // Serves /sitemap.xml, including every product in Shopify.
-const SITE = 'https://wildcoastgaming.co.uk';
-const SHOP = 'wildcoastgaming-store.myshopify.com';
-const TOKEN = '13bcb5408df60214e3f560bc1b7525c5'; // public Storefront token
+const SITE = globalThis.SITE_CONFIG.siteUrl;
+const SHOP = globalThis.SITE_CONFIG.shopDomain;
+const TOKEN = globalThis.SITE_CONFIG.storefrontToken;
 const PAGES = ['/', '/events.html', '/calendar.html', '/book.html', '/visit.html', '/faq.html', '/ourstory.html', '/terms.html', '/privacy.html', '/returns.html'];
 
 export async function onRequestGet() {
@@ -9,7 +10,7 @@ export async function onRequestGet() {
   try {
     let after = null;
     do {
-      const res = await fetch(`https://${SHOP}/api/2026-04/graphql.json`, {
+      const res = await fetch(`https://${SHOP}/api/${globalThis.SITE_CONFIG.shopApiVersion}/graphql.json`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': TOKEN },
         body: JSON.stringify({ query: 'query($after:String){ products(first:250, after:$after){ nodes{ handle productType } pageInfo{ hasNextPage endCursor } } }', variables: { after } })

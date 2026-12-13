@@ -26,7 +26,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const hours = getOpeningHoursFor(date);
-  if (!hours) return jsonResponse({ error: "We're closed that day — please pick Tue–Sat." }, 400);
+  if (!hours) return jsonResponse({ error: "We're closed that day. Please pick another date." }, 400);
 
   const [startHour] = startTime.split(':').map(Number);
   if (startHour < hours.open || startHour + bracket.hours > hours.close) {

@@ -1,6 +1,7 @@
+import '../../settings/general.js';
 // Serves /products/<handle> for every Shopify product.
-const SHOP = 'wildcoastgaming-store.myshopify.com';
-const TOKEN = '13bcb5408df60214e3f560bc1b7525c5'; // public Storefront token (same as shop-config.js)
+const SHOP = globalThis.SITE_CONFIG.shopDomain;
+const TOKEN = globalThis.SITE_CONFIG.storefrontToken;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gbp = n => '£' + Number(n).toFixed(2);
@@ -31,7 +32,7 @@ main>section{flex-basis:100%}.row{display:grid;grid-template-columns:repeat(auto
 const CARD = 'id handle title featuredImage{ url } priceRange{ minVariantPrice{ amount } }';
 
 async function ask(query, variables) {
-  const res = await fetch(`https://${SHOP}/api/2026-04/graphql.json`, {
+  const res = await fetch(`https://${SHOP}/api/${globalThis.SITE_CONFIG.shopApiVersion}/graphql.json`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': TOKEN },
     body: JSON.stringify({ query, variables })
