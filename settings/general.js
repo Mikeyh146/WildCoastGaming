@@ -21,6 +21,7 @@ globalThis.SITE_CONFIG = {
   ageRules: 'Under-12s need an adult with them. From 6pm, anyone under 16 needs an adult.',
   parking: 'Castle Lake car park (paid), directly behind the shop.',
   address: '42 High Street, Haverfordwest, Pembrokeshire',
+  phone: '01437 723333',
   email: 'info@wildcoastgaming.co.uk',
   siteUrl: 'https://wildcoastgaming.co.uk',
 

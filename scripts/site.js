@@ -48,3 +48,31 @@ globalThis.tablesHeld = (date, size, start, end) => {
   const n = hold[size] ?? 0;
   return Number.isInteger(n) && n >= 0 ? n : 99;
 };
+
+// ---- Top menu (edit the links here) and phone links ----
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => {
+  const C = globalThis.SITE_CONFIG;
+  document.querySelectorAll('a[href^="tel:"]').forEach(a => {
+    a.href = 'tel:' + C.phone.replace(/\s/g, '');
+    if (/^[\d ]+$/.test(a.textContent)) a.textContent = C.phone;
+  });
+  const list = document.querySelector('.site-nav .nav-links');
+  if (!list || !list.querySelector('a[href="/events.html"]')) return; // leaves other menus alone
+  const login = list.querySelector('#login-link')?.parentElement;
+  const menu = (label, links) => `<li><details name="nav"><summary>${label}</summary><div>${links.map(([t, u]) => `<a href="${u}">${t}</a>`).join('')}</div></details></li>`;
+  list.innerHTML = '<li><a href="/">Shop</a></li>'
+    + menu('What’s on', [['Events', '/events.html'], ['Calendar', '/calendar.html'], ['Book a table', '/book.html']])
+    + menu('About', [['Our story', '/ourstory.html'], ['Visit us', '/visit.html']]);
+  if (login) list.appendChild(login);
+  document.head.insertAdjacentHTML('beforeend', `<style>
+    .site-nav .nav-links{align-items:center}
+    .site-nav summary{cursor:pointer;list-style:none;font:700 .74rem 'Orbitron',sans-serif;text-transform:uppercase;padding:8px 2px}
+    .site-nav summary::-webkit-details-marker{display:none} .site-nav summary::after{content:' ▾'}
+    .site-nav details>div{position:absolute;top:100%;right:8px;z-index:200;min-width:200px;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(16,38,61,.25);padding:6px}
+    .site-nav details>div a{display:block;padding:12px 14px;border:0}
+    @media(max-width:600px){.site-nav .nav-links{gap:4px 12px}.site-nav summary,.site-nav .nav-links>li>a{font-size:.64rem}}
+  </style>`);
+  const closeOthers = target => list.querySelectorAll('details[open]').forEach(d => { if (!d.contains(target)) d.open = false; });
+  document.addEventListener('click', e => closeOthers(e.target));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOthers(null); });
+});
