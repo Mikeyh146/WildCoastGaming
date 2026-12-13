@@ -13,8 +13,8 @@ globalThis.SITE_CONFIG = {
 
   // One-off changes, which override the days above (year-month-day).
   specialDates: {
-    // '2026-12-24': ['12:00', '17:00'],
-    // '2026-12-25': null,
+    '2027-01-02': ['12:00', '17:00'],
+    '2026-12-25': null,
   },
 
   hoursNote: 'Times and days may vary, especially on event days, so check our social media.',
