@@ -78,13 +78,17 @@ footer{background:var(--ink);color:var(--mist);padding:50px 24px 24px;font-size:
   .grid{gap:3px}
   .day{min-height:0;aspect-ratio:1;border-radius:8px;position:relative;font-size:.95rem;padding:0 0 6px}
   .day small{display:none}
-  .day.has{border-width:1px}
-  .day.has::after{content:'';position:absolute;bottom:5px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:50%;background:#FF8C42}
-  .key{display:block}
   #info{padding:16px}
   #info h2{font-size:1rem}
   #info .button{display:block;text-align:center}
 }
+</style>
+<style>
+.key{display:block;font-size:.8rem;margin-bottom:12px}.key .dot{margin:0 4px 0 12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%}
+.dot.tcg{background:#8B5CF6}.dot.wargaming{background:#D93636}.dot.other{background:#FF8C42}
+.dots{display:flex;gap:3px;justify-content:center;min-height:9px}
+@media(max-width:600px){.day{padding:0}.dots .dot{width:7px;height:7px}}
 </style>
 </head>
 <body>
@@ -115,7 +119,7 @@ footer{background:var(--ink);color:var(--mist);padding:50px 24px 24px;font-size:
 
   <main><section class="hero"><h1>What’s on</h1><p>Pick a day to see opening times and events, then book a free table.</p></section>
 <div class="cal"><div class="bar"><button id="prev" aria-label="Previous month">‹</button><h2 id="month"></h2><button id="next" aria-label="Next month">›</button></div>
-<div class="grid" id="grid"></div><p class="key">Orange dot: something on. Grey: closed.</p><div id="info" aria-live="polite">Choose a day.</div></div></main>
+<div class="grid" id="grid"></div><p class="key"><i class="dot tcg"></i> TCG <i class="dot wargaming"></i> Wargaming <i class="dot other"></i> Other event</p><div id="info" aria-live="polite">Choose a day.</div></div></main>
 <script src="/settings/club-nights.js"></script>
 <script src="/settings/tables-held.js"></script>
 <script>
@@ -131,14 +135,18 @@ function notesFor(key){
           ...(n.once || []).filter(x => x.date === key)];
 }
 
+const TYPES = { tcg:'TCG event', wargaming:'Wargaming event', other:'Other event' };
+const typeOf = words => { const w = words.map(x => String(x).toLowerCase()); return w.includes('tcg') ? 'tcg' : w.includes('wargaming') ? 'wargaming' : 'other'; };
+const dot = t => `<i class="dot ${t}" title="${TYPES[t]}"></i>`;
+
 function show(key, btn){
   document.querySelectorAll('.day').forEach(b => b.setAttribute('aria-pressed', b === btn));
   const d = new Date(key + 'T12:00:00'), open = !!SITE.hoursFor(key);
   const list = events.filter(e => e.date === key);
   $('info').innerHTML = `<h2>${d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</h2>
     <p>${open ? 'Open ' + SITE.hoursText(key) + ' (may vary on event days)' : 'Closed'}</p>
-    ${notesFor(key).map(x => `<p><strong>${esc(x.title)}</strong>${x.time ? ' from ' + esc(x.time) : ''}</p>`).join('')}
-    ${list.map(e => `<p><strong>${esc(e.title)}</strong> <a href="/events/${encodeURIComponent(e.handle)}">Details and tickets</a></p>`).join('')}
+    ${notesFor(key).map(x => `<p>${(window.CALENDAR_NOTES.weekly || []).includes(x) ? '' : dot(typeOf([x.type]))} <strong>${esc(x.title)}</strong>${x.time ? ' from ' + esc(x.time) : ''}</p>`).join('')}
+    ${list.map(e => `<p>${dot(e.type)} <strong>${esc(e.title)}</strong> <a href="/events/${encodeURIComponent(e.handle)}">Details and tickets</a></p>`).join('')}
     ${open && TABLES_HELD[key] ? '<p>Some or all tables are reserved for an event.</p>' : ''}
     ${open && key >= today && TABLES_HELD[key] !== 'all' ? `<a class="button" href="/book.html?date=${key}">Book a table</a>` : ''}`;
 }
@@ -149,10 +157,12 @@ function draw(){
   const days = new Date(month.getFullYear(), month.getMonth()+1, 0).getDate();
   for (let n = 1; n <= days; n++){
     const d = new Date(month.getFullYear(), month.getMonth(), n), key = iso(d);
-    const open = !!SITE.hoursFor(key), count = events.filter(e => e.date === key).length, notes = notesFor(key);
+    const open = !!SITE.hoursFor(key), once = notesFor(key).filter(x => !((window.CALENDAR_NOTES || {}).weekly || []).includes(x));
+    // one dot per type; weekly game nights get none
+    const types = [...new Set([...events.filter(e => e.date === key).map(e => e.type), ...once.map(x => typeOf([x.type]))])];
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'day' + (open ? '' : ' shut') + (count || notes.length ? ' has' : '');
-    b.innerHTML = `${n}<small>${count + notes.length > 1 ? (count + notes.length) + ' events' : notes.length ? esc(notes[0].title) : count ? 'Event' : open ? 'Open' : 'Closed'}</small>`;
+    b.type = 'button'; b.className = 'day' + (open ? '' : ' shut');
+    b.innerHTML = `${n}<small>${open ? 'Open' : 'Closed'}</small><span class="dots">${types.map(dot).join('')}</span>`;
     b.onclick = () => show(key, b);
     g.appendChild(b);
   }
@@ -167,7 +177,7 @@ fetch(`https://${globalThis.SITE_CONFIG.shopDomain}/api/${globalThis.SITE_CONFIG
   headers:{ 'Content-Type':'application/json', 'X-Shopify-Storefront-Access-Token': globalThis.SITE_CONFIG.storefrontToken },
   body: JSON.stringify({ query: '{ products(first:100, query:"product_type:Event"){ nodes{ handle title tags } } }' })
 }).then(r => r.json()).then(j => {
-  events = j.data.products.nodes.map(e => ({ handle:e.handle, title:e.title, date:(e.tags.find(t => /^date:\d{4}-\d{2}-\d{2}$/i.test(t)) || '').slice(5) }));
+  events = j.data.products.nodes.map(e => ({ handle:e.handle, title:e.title, type:typeOf(e.tags), date:(e.tags.find(t => /^date:\d{4}-\d{2}-\d{2}$/i.test(t)) || '').slice(5) }));
   draw();
   if (month.getMonth() === new Date().getMonth() && month.getFullYear() === new Date().getFullYear()) showToday();
 }).catch(() => { $('info').textContent = 'Couldn’t load events. Opening days are still shown.'; });
