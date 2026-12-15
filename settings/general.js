@@ -18,7 +18,7 @@ globalThis.SITE_CONFIG = {
   },
 
   hoursNote: 'Times and days may vary, especially on event days, so check our social media.',
-  ageRules: 'Under-12s need an adult with them. From 6pm, anyone under 16 needs an adult.',
+  ageRules: 'Under-12s must be accompanied by an adult.',
   parking: 'Castle Lake car park (paid), directly behind the shop.',
   address: '42 High Street, Haverfordwest, Pembrokeshire',
   phone: '01437 723333',
