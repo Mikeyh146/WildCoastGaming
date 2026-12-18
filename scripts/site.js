@@ -62,7 +62,7 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
   const menu = (label, links) => `<li><details name="nav"><summary>${label}</summary><div>${links.map(([t, u]) => `<a href="${u}">${t}</a>`).join('')}</div></details></li>`;
   list.innerHTML = '<li><a href="/">Shop</a></li>'
     + menu('What’s on', [['Events', '/events.html'], ['Calendar', '/calendar.html'], ['Book a table', '/book.html']])
-    + menu('About', [['Our story', '/ourstory.html'], ['Visit us', '/visit.html']]);
+    + '<li><a href="/visit.html">Visit us</a></li>';
   if (login) list.appendChild(login);
   document.head.insertAdjacentHTML('beforeend', `<style>
     .site-nav .nav-links{align-items:center} .site-nav .nav-links li{position:relative}

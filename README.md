@@ -91,9 +91,7 @@ Booking confirmation emails, the Visit Us map and policy wording may still need 
 ## Other pages
 | Page | File |
 |---|---|
-| FAQ | `faq.html` |
 | Visit Us | `visit.html` |
-| Our Story | `ourstory.html` |
 | Policies | `terms.html`, `privacy.html`, `returns.html` |
 
 Change the "Last updated" date when you edit a policy.
