@@ -15,6 +15,9 @@ export function getOpeningHoursFor(date) {
 }
 
 export const DURATION_BRACKETS = {
+  '4': { hours: 4, label: 'Up to 4 hours', pricePerPerson: 0 },
+  'day': { hours: 8.5, label: 'Day pass (opening to close)', pricePerPerson: 0 }, // keep at closing time minus opening time
+  // Older lengths, kept so existing bookings still work
   '3.5': { hours: 3.5, label: 'Up to 3.5 hours', pricePerPerson: 0 },
   '7.5': { hours: 7.5, label: 'Up to 7.5 hours',      pricePerPerson: 0 },
 };
@@ -169,6 +172,7 @@ export async function sendConfirmationEmail(env, booking) {
           <li><strong>Date:</strong> ${booking.date}</li>
           <li><strong>Time:</strong> ${booking.start_time}–${booking.end_time}</li>
           <li><strong>Party size:</strong> ${booking.party_size}</li>
+          <li><strong>Table fee:</strong> payable on the day, in store. Prices: ${globalThis.SITE_CONFIG.siteUrl}/tables.html</li>
           ${booking.points_total ? `<li><strong>Points total:</strong> ${booking.points_total}</li>` : ''}
         </ul>
         <p><a href="${manageLink(booking)}">Cancel or change this booking</a></p>
@@ -209,6 +213,7 @@ export async function sendAmendedEmail(env, booking) {
           <li><strong>Date:</strong> ${booking.date}</li>
           <li><strong>Time:</strong> ${booking.start_time}–${booking.end_time}</li>
           <li><strong>Party size:</strong> ${booking.party_size}</li>
+          <li><strong>Table fee:</strong> payable on the day, in store. Prices: ${globalThis.SITE_CONFIG.siteUrl}/tables.html</li>
         </ul>
         <p><a href="${manageLink(booking)}">View, cancel, or change this booking</a></p>
       </div>

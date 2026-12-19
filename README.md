@@ -74,6 +74,15 @@ Purple is TCG, red is wargaming, orange is other.
 
 File names must match exactly, including capitals. Delete a block to remove a slide.
 
+## Category menu (Shopify)
+The bar under the carousel is built from a Shopify menu called `shop-menu`.
+1. In Shopify go to **Content → Menus** (or **Online Store → Navigation**) and create a menu whose handle is `shop-menu`.
+2. Add up to 3 levels, each linking to a **collection**. The top level appears as the bar, the second level as columns, the third as links.
+3. Products appear under an item if they are in its collection (or in one of its children).
+4. Add `?debug` to the homepage address to see whether the Shopify menu or the built-in one is being used.
+
+If the Shopify menu can’t be read, the site falls back to the built-in menu in `index.html`.
+
 ## Products (Shopify)
 Add or edit products in Shopify. Product pages are created automatically.
 - Extra photos and descriptions come from the product listing.
@@ -91,9 +100,8 @@ Booking confirmation emails, the Visit Us map and policy wording may still need 
 ## Other pages
 | Page | File |
 |---|---|
-| FAQ | `faq.html` |
 | Visit Us | `visit.html` |
-| Our Story | `ourstory.html` |
+| Tables and prices | `tables.html` (prices also appear in `book.html`, so change both) |
 | Policies | `terms.html`, `privacy.html`, `returns.html` |
 
 Change the "Last updated" date when you edit a policy.

@@ -383,10 +383,6 @@
       <p>A hobby hub for trading card games, tabletop adventures and miniatures, right on Pembrokeshire's Wild Coast.</p>
     </div>
     <div class="footer-col">
-      <h3>Help</h3>
-      <a href="/faq.html">FAQ</a>
-    </div>
-    <div class="footer-col">
       <h3>Contact Us</h3>
       <a href="tel:01437723333">01437 723333</a>
       <a href="mailto:info@wildcoastgaming.co.uk">info@wildcoastgaming.co.uk</a>
@@ -514,7 +510,7 @@ async function shopifyQuery(query, variables = {}){
   return json.data;
 }
 
-const PRODUCT_FIELDS = `id handle productType title tags availableForSale featuredImage{ url altText } priceRange{ minVariantPrice{ amount } } variants(first:1){ nodes{ id } }`;
+const PRODUCT_FIELDS = `id handle productType title tags availableForSale featuredImage{ url altText } priceRange{ minVariantPrice{ amount } } variants(first:1){ nodes{ id } } collections(first:30){ nodes{ handle } }`;
 
 const normalise = p => ({
   id:p.id,
@@ -522,6 +518,7 @@ const normalise = p => ({
   type:p.productType,
   name:p.title,
   tags:(p.tags || []).map(tag => String(tag).trim()).filter(Boolean),
+  collections:(p.collections ? p.collections.nodes.map(c => c.handle) : []),
   available:p.availableForSale,
   price:parseFloat(p.priceRange.minVariantPrice.amount),
   image:p.featuredImage ? p.featuredImage.url : null,
@@ -723,7 +720,7 @@ let activeTag = '';
 let allProducts = [];
 let activeMenuLabel = 'All Products';
 
-const SHOP_MENU = [
+let SHOP_MENU = [ // fallback, used if the Shopify menu can’t be loaded
   { label:'Magic: The Gathering', aliases:['mtg','magic the gathering','magic'], children:[
     { label:'Commander Decks', aliases:['commander deck','commander decks','commander'] },
     { label:'Booster Packs', aliases:['booster packs','booster pack','boosters'], children:[
@@ -839,7 +836,23 @@ function nodeAliases(node){
   const nested = (node.children || []).flatMap(child => nodeAliases(child));
   return [...new Set([...own,...nested].map(normaliseTag).filter(Boolean))];
 }
+// Collection handles used by a menu item and everything beneath it
+function nodeCollections(node){
+  return [node.collection, ...(node.children || []).flatMap(nodeCollections)].filter(Boolean);
+}
+// Reads the menu from Shopify (Online Store → Navigation). Returns null if unavailable.
+async function loadShopifyMenu(){
+  const item = 'title resource{ ... on Collection{ handle } }';
+  const data = await shopifyQuery(`query($h:String!){ menu(handle:$h){ items{ ${item} items{ ${item} items{ ${item} } } } } }`, { h: SITE_CONFIG.shopMenuHandle || 'shop-menu' });
+  const convert = i => ({ label:i.title, collection:i.resource && i.resource.handle, children:(i.items || []).map(convert) });
+  const tree = ((data.menu && data.menu.items) || []).map(convert);
+  const clean = n => { if (!n.children.length) delete n.children; else n.children.forEach(clean); return n; };
+  return tree.map(clean);
+}
 function productMatchesNode(product,node){
+  const handles = nodeCollections(node);
+  if (handles.length) return (product.collections || []).some(h => handles.includes(h)); // Shopify menu
+
   const aliases = nodeAliases(node);
   return (product.tags || []).some(tag => {
     const clean = normaliseTag(tag);
@@ -962,7 +975,7 @@ function showDebug(n){
   if (!/[?&]debug/.test(location.search)) return;
   const d = window.__wcgDebug || {};
   const el = document.getElementById('products-sub');
-  el.textContent += ` [debug: token ${LIVE ? 'set' : 'MISSING'}${d.error ? ', error: ' + d.error : ''}, ${n} products]`;
+  el.textContent += ` [menu: ${window.__wcgMenu}] [debug: token ${LIVE ? 'set' : 'MISSING'}${d.error ? ', error: ' + d.error : ''}, ${n} products]`;
 }
 
 let browseAll = false, visibleLimit = 24;
@@ -1111,7 +1124,17 @@ document.getElementById('cart-checkout').addEventListener('click', () => {
 });
 if (!LIVE) document.getElementById('demo-banner').style.display = 'block';
 updateCartButton();
-renderMegaMenu();
+(async () => {
+  window.__wcgMenu = 'built-in menu';
+  if (LIVE) {
+    try {
+      const fromShopify = await loadShopifyMenu();
+      if (fromShopify.length) { SHOP_MENU = fromShopify; window.__wcgMenu = 'Shopify menu'; }
+      else window.__wcgMenu = 'built-in menu (Shopify menu empty or not found)';
+    } catch (e) { window.__wcgMenu = 'built-in menu (' + String(e.message || e).slice(0, 120) + ')'; }
+  }
+  renderMegaMenu();
+})();
 const addId = new URLSearchParams(location.search).get('add'); // sent by product pages
 if (addId) history.replaceState(null, '', location.pathname);
 (LIVE && cart.id ? refreshCart() : Promise.resolve())
