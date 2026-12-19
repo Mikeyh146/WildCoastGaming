@@ -57,6 +57,7 @@
   .confirmation dt{ color:var(--slate); margin-top:8px; }
   .confirmation dd{ font-weight:600; }
 </style>
+<style>.price-panel{background:#fff;border-radius:14px;padding:14px;margin:0 0 18px;font-size:.88rem}.price-panel summary{cursor:pointer;font-weight:700}.price-panel table{width:100%;border-collapse:collapse;margin:10px 0}.price-panel td,.price-panel th{padding:6px 4px;border-bottom:1px solid #e3e3e0;text-align:left}</style>
 </head>
 <body>
 <main>
@@ -68,7 +69,7 @@
 
     <div id="form-view">
       <h1>Book a Table</h1>
-      <p class="sub">Pick your game, your time, and we'll hold the table. It’s free to book; there is a charge per person to play. Open <span data-site="hours">Tuesday to Saturday, 2pm to 10:30pm</span> (may vary on event days). <span data-site="age">Under-12s need an adult with them. From 6pm, anyone under 16 needs an adult.</span></p>
+      <p class="sub">Pick your game, your time, and we'll hold the table. Booking is free. Table fees are payable on the day, in store. Open <span data-site="hours">Tuesday to Saturday, 2pm to 10:30pm</span> (may vary on event days). <span data-site="age">Under-12s need an adult with them. From 6pm, anyone under 16 needs an adult.</span></p>
 
       <div class="step">
         <label class="step-label">1. Table type</label>
@@ -91,6 +92,8 @@
         </select>
       </div>
 
+      <details class="price-panel" open><summary>Table prices (per person)</summary><table class="prices"><thead><tr><th>Who</th><th>Price</th><th>Time</th></tr></thead><tbody><tr><td>Adults (18+)</td><td><b>£3</b></td><td>Up to 4 hours</td></tr><tr><td>Young people (12–17), wargames or cards</td><td><b>£1.50</b></td><td>Up to 4 hours</td></tr><tr><td>Under 12s (with a grown-up)</td><td><b>Free</b></td><td>Up to 4 hours</td></tr><tr><td>Groups of 4+ (any age)</td><td><b>£2 each</b></td><td>Up to 4 hours</td></tr><tr><td>Day pass, adults (18+)</td><td><b>£5</b></td><td>Opening to close</td></tr><tr><td>Day pass, young people (12–17)</td><td><b>£2.50</b></td><td>Opening to close</td></tr></tbody></table><p><b>Free to book. Table fees are payable on the day, in store.</b> The fee comes off your first in-store purchase of £20 or more that day (excluding drinks and snacks). <a href="/tables.html">Full details</a></p></details>
+
       <div class="step">
         <label class="step-label">2. Party size</label>
         <input type="number" id="party-size" min="1" value="1">
@@ -99,8 +102,8 @@
       <div class="step">
         <label class="step-label">3. Booking length</label>
         <div class="choice-grid" id="duration-choices">
-          <div class="choice" data-duration="3.5">Up to 3.5 hrs</div>
-          <div class="choice" data-duration="7.5">Up to 7.5 hrs</div>
+          <div class="choice" data-duration="4">Up to 4 hrs</div>
+          <div class="choice" data-duration="day">Day pass (opening to close)</div>
         </div>
       </div>
 
@@ -132,7 +135,7 @@
 
     <div id="confirmation-view" class="confirmation hidden">
       <h1>You're booked!</h1>
-      <p class="sub">Show this at the shop, or just give your name.</p>
+      <p class="sub">Show this at the shop, or just give your name. Table fees are payable on the day, in store.</p>
       <div class="ref" id="conf-ref"></div>
       <dl>
         <dt>Table</dt><dd id="conf-service"></dd>
