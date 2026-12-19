@@ -32,6 +32,7 @@ globalThis.SITE_CONFIG = {
   // Connections. These are PUBLIC keys: never put secret keys here.
   shopDomain: 'wildcoastgaming-store.myshopify.com',
   storefrontToken: '13bcb5408df60214e3f560bc1b7525c5',
+  shopMenuHandle: 'shop-menu', // the menu in Shopify (Online Store → Navigation) that builds the category bar
   shopApiVersion: '2026-04',
   supabaseUrl: 'https://fdtpeojeykmhdawfkbug.supabase.co',
   supabaseKey: 'sb_publishable_FAVsFAXNmFJWpsf917tetQ_rcPn9qvw',
