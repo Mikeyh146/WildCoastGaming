@@ -3,7 +3,7 @@ import '../settings/general.js';
 const SITE = globalThis.SITE_CONFIG.siteUrl;
 const SHOP = globalThis.SITE_CONFIG.shopDomain;
 const TOKEN = globalThis.SITE_CONFIG.storefrontToken;
-const PAGES = ['/', '/events.html', '/calendar.html', '/book.html', '/visit.html', '/terms.html', '/privacy.html', '/returns.html'];
+const PAGES = ['/', '/events.html', '/calendar.html', '/book.html', '/tables.html', '/visit.html', '/terms.html', '/privacy.html', '/returns.html'];
 
 export async function onRequestGet() {
   const paths = [...PAGES];

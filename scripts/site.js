@@ -61,7 +61,7 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
   const login = list.querySelector('#login-link')?.parentElement;
   const menu = (label, links) => `<li><details name="nav"><summary>${label}</summary><div>${links.map(([t, u]) => `<a href="${u}">${t}</a>`).join('')}</div></details></li>`;
   list.innerHTML = '<li><a href="/">Shop</a></li>'
-    + menu('What’s on', [['Events', '/events.html'], ['Calendar', '/calendar.html'], ['Book a table', '/book.html']])
+    + menu('What’s on', [['Events', '/events.html'], ['Calendar', '/calendar.html'], ['Book a table', '/book.html'], ['Table prices', '/tables.html']])
     + '<li><a href="/visit.html">Visit us</a></li>';
   if (login) list.appendChild(login);
   document.head.insertAdjacentHTML('beforeend', `<style>

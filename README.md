@@ -92,6 +92,7 @@ Booking confirmation emails, the Visit Us map and policy wording may still need 
 | Page | File |
 |---|---|
 | Visit Us | `visit.html` |
+| Tables and prices | `tables.html` (prices also appear in `book.html`, so change both) |
 | Policies | `terms.html`, `privacy.html`, `returns.html` |
 
 Change the "Last updated" date when you edit a policy.
